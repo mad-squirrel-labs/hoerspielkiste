@@ -55,7 +55,7 @@ Schritt für Schritt, für Einsteiger. Alles geschieht im Browser in Home Assist
 | `kinder[].player_id` | Text | ja | leer | ID des Lautsprechers dieses Kindes in Music Assistant | `<player-id-kind-1>` |
 | `kinder[].provider_instance` | Text | ja | leer | Instanz-ID der Deezer-Quelle dieses Kindes, Form `deezer--<instanz>` | `<instanz-kind-1>` |
 | `max_lautstaerke` | Zahl 0–100 | ja | `60` | Höchste Lautstärke, die die Kinder einstellen können | `60` |
-| `admin_pin` | Passwort | optional | leer | PIN für den Elternbereich (siehe dort) | `<pin>` |
+| `admin_pin` | Passwort | **Pflicht** (ab 0.3.0) | leer → App startet nicht | PIN für den Elternbereich, 4–64 Zeichen (siehe dort) | `<pin>` |
 | `ma_admin_token` | Passwort | optional | leer | Token eines MA-Admin-Benutzers, **nur** für den Favoriten-Abgleich | `<token-admin>` |
 
 Hinweis: Leere Pflichtfelder (`ma_token`, `player_id`, `provider_instance`) sind die Standardwerte. Solange du sie nicht
@@ -111,15 +111,14 @@ Danach in HA die App-Optionen speichern und die App neu starten.
 
 Der Elternbereich ist vom Startbildschirm aus erreichbar. Stand des Codes:
 
-- **PIN:** Ist `admin_pin` gesetzt, fragt die App die PIN ab (`web/src/eltern/PinEingabe.tsx`). Die Sitzung gilt 15 Minuten
+- **PIN:** `admin_pin` ist Pflicht; die App fragt die PIN ab (`web/src/eltern/PinEingabe.tsx`). Die Sitzung gilt 15 Minuten
   (Cookie, nur im Heimnetz). Nach mehreren Fehlversuchen wird kurz gesperrt (`src/server/eltern.ts`, `eltern-routen.ts`).
 - **Diagnose** (Bereich „Diagnose“): Tabelle mit den Spalten **Befehl**, **Status** (OK/Fehler; übersprungene Befehle erscheinen ebenfalls als „Fehler“, Grund im Detail) und **Detail**; die Details
   lassen sich per **Details anzeigen** aufklappen. Alle Texte laufen durch die Maskierung (`src/server/maskierung.ts`), es
   erscheinen keine Tokens oder PIN. Über die Oberfläche laufen nur lesende Prüfungen (`steuerndeBefehle: false`,
   `src/server/api/eltern-routen.ts`); steuernde Prüfungen wie der Abspieltest sind in der Oberfläche nicht auslösbar.
-- **Leere `admin_pin`:** Der Auftrag (4.3) schützt den Elternbereich nur „falls gesetzt“. Der Code sperrt den Elternbereich bei leerer PIN **nicht**. Er ist dann für
-  jede Person im Heimnetz **offen** (Not-Stopp, Diagnose, Abgleich) und zeigt die Warnung „Bitte PIN setzen“
-  (`src/server/api/eltern-routen.ts`, `PIN_SETZEN_HINWEIS`). **Deshalb unbedingt eine `admin_pin` setzen.**
+- **`admin_pin` ist Pflicht (ab 0.3.0):** Ohne gültige PIN (4–64 Zeichen) startet die App nicht und nennt den Grund im
+  Protokoll (`src/server/konfiguration.ts`). Damit sind Not-Stopp, Diagnose und Abgleich nie ohne Anmeldung erreichbar.
 - **`ma_admin_token`:** wird nur für den Favoriten-Abgleich (`music/sync`) verwendet (`src/server/ma/admin-client.ts`). Fehlt er, ist
   der Knopf **Favoriten jetzt abgleichen** nicht sichtbar; stattdessen steht dort ein Hinweis.
 - **Gerätestart:** Unter **Gerätestart → „Dieses Gerät startet mit“** wählt man pro Gerät (im Browser gespeichert):
@@ -163,7 +162,7 @@ Ist das Datum nicht ermittelbar, erscheint kein Hinweis – dann Erinnerung im K
 1. In Music Assistant als `kind1` bzw. `kind2` einen **neuen** Token erzeugen (UNGEPRÜFT: vermutlich **Einstellungen → Profil**).
 2. In HA **Einstellungen → Apps → Hörspielkiste → Konfiguration** den `ma_token` des Kindes ersetzen, **Speichern**.
 3. Reiter **Info → Neu starten**.
-4. Elternbereich → **Diagnose**: alles OK.
+4. Elternbereich → **Diagnose**: alle lesenden Prüfungen OK (absichtlich übersprungene Befehle erscheinen derzeit als „Fehler“ mit Grund im Detail, siehe Checkliste Punkt 3).
 5. Den alten Token in Music Assistant widerrufen (UNGEPRÜFT: vermutlich im selben Profilbereich).
 
 ## Android-Tablet als Vollbild/Kiosk
@@ -349,7 +348,7 @@ der Server-Quellcode 2.10.13 ist dort nicht verfügbar. **[V]** im Quelltext gel
 
 - Soll `kinder` genau zwei Einträge erzwingen? Derzeit: mindestens einer; `name`, `player_id` und
   `provider_instance` müssen je eindeutig sein (AK7).
-- Soll `admin_pin` auf ein Format (z. B. 4–8 Ziffern) beschränkt werden? Derzeit: beliebiger nicht leerer Text.
+- `admin_pin`: Pflicht, 4–64 Zeichen, beliebiger Text (kein reines Ziffernformat erzwungen).
 - Die URL in `repository.yaml` geht von `mad-squirrel-labs/hoerspielkiste` aus; bei anderem Repository-Namen anpassen.
 - Docker-Build auf dem Pi und Installation in Home Assistant sind noch nicht auf echter Hardware geprüft.
 - Tests A–E (Hörtests am echten System, Projektdatei 4) stehen aus und liegen beim Inhaber.
@@ -357,5 +356,5 @@ der Server-Quellcode 2.10.13 ist dort nicht verfügbar. **[V]** im Quelltext gel
 - Backup zusätzlich auf USB-Stick oder Netzwerkspeicher einrichten (bisher nur lokale tägliche Backups).
 - Token-UI-Pfad in Music Assistant (vermutlich Einstellungen → Profil) ist UNGEPRÜFT, ebenso die Pfade für Benutzer, Filter, Player-ID und Instanz-ID.
 - Favoriten-Herz: im Code vorhanden, aber abgeschaltet (`FAVORITEN_SCHREIBEN_VERIFIZIERT = false` in `src/server/app.ts`); Schreibweg ins richtige Kinderprofil ungeprüft (O4).
-- Leere `admin_pin` lässt den Elternbereich offen (Warnhinweis). Soll sie ihn stattdessen sperren? Entscheidung beim Inhaber.
+- Diagnose: Absichtlich übersprungene steuernde Befehle werden als „Fehler“ statt „übersprungen“ angezeigt (nur Darstellung).
 - Screenshots unter `docs/screenshots/` fehlen noch.

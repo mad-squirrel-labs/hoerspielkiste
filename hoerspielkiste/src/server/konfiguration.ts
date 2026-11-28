@@ -22,7 +22,8 @@ export interface Konfiguration {
   readonly maUrl: string;
   readonly kinder: readonly KindKonfiguration[];
   readonly maxLautstaerke: number;
-  readonly adminPin: string | undefined;
+  /** Pflicht (ab 0.3.0): schützt den Elternbereich. */
+  readonly adminPin: string;
   readonly maAdminToken: string | undefined;
 }
 
@@ -198,6 +199,30 @@ function pruefeOptionalesGeheimnis(wert: unknown, feld: string, fehler: string[]
   return wert;
 }
 
+/** Mindest- und Höchstlänge der Eltern-PIN. */
+export const PIN_MIN_LAENGE = 4;
+export const PIN_MAX_LAENGE = 64;
+
+/**
+ * admin_pin ist Pflicht: Ohne PIN wären Not-Stopp, Diagnose und Abgleich vom Kinder-Tablet aus
+ * erreichbar. Meldungen nennen nie den Wert.
+ */
+function pruefePin(wert: unknown, fehler: string[]): string | undefined {
+  if (wert === undefined || wert === null || wert === "") {
+    fehler.push(`admin_pin: fehlt – bitte in den App-Optionen eine PIN mit ${PIN_MIN_LAENGE} bis ${PIN_MAX_LAENGE} Zeichen setzen (schützt den Elternbereich)`);
+    return undefined;
+  }
+  if (typeof wert !== "string") {
+    fehler.push("admin_pin: muss eine Zeichenkette sein");
+    return undefined;
+  }
+  if (wert.trim().length < PIN_MIN_LAENGE || wert.length > PIN_MAX_LAENGE) {
+    fehler.push(`admin_pin: muss ${PIN_MIN_LAENGE} bis ${PIN_MAX_LAENGE} Zeichen lang sein (ohne Leerzeichen am Rand)`);
+    return undefined;
+  }
+  return wert;
+}
+
 /**
  * Reine Prüffunktion: validiert die Rohoptionen und liefert ein unveränderliches, typisiertes Objekt.
  * Sammelt alle Fehler und wirft sie gemeinsam als KonfigurationsFehler.
@@ -210,10 +235,10 @@ export function pruefeKonfiguration(roh: unknown): Konfiguration {
   const maUrl = pruefeMaUrl(roh.ma_url, fehler);
   const kinder = pruefeKinder(roh.kinder, fehler);
   const maxLautstaerke = pruefeMaxLautstaerke(roh.max_lautstaerke, fehler);
-  const adminPin = pruefeOptionalesGeheimnis(roh.admin_pin, "admin_pin", fehler);
+  const adminPin = pruefePin(roh.admin_pin, fehler);
   const maAdminToken = pruefeOptionalesGeheimnis(roh.ma_admin_token, "ma_admin_token", fehler);
 
-  if (fehler.length > 0 || maUrl === undefined || kinder === undefined || maxLautstaerke === undefined) {
+  if (fehler.length > 0 || maUrl === undefined || kinder === undefined || maxLautstaerke === undefined || adminPin === undefined) {
     throw new KonfigurationsFehler(fehler);
   }
   return Object.freeze({

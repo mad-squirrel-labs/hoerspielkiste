@@ -73,9 +73,10 @@ describe("HA-App-Struktur", () => {
     }
   });
 
-  it("CHANGELOG.md enthält 0.1.0 und 0.2.0", () => {
+  it("CHANGELOG.md enthält 0.1.0, 0.2.0 und 0.3.0", () => {
     expect(lies("CHANGELOG.md")).toMatch(/^## 0\.1\.0$/m);
     expect(lies("CHANGELOG.md")).toMatch(/^## 0\.2\.0$/m);
+    expect(lies("CHANGELOG.md")).toMatch(/^## 0\.3\.0$/m);
   });
 
   it("App-Version stimmt in config.yaml, package.json, Dockerfile-Label und Server überein", () => {
@@ -137,7 +138,7 @@ describe("config.yaml (Textabgleich inkl. Einrückung)", () => {
   it("Grunddaten, Port, webui, arch", () => {
     for (const z of [
       "name: Hörspielkiste",
-      'version: "0.2.0"',
+      'version: "0.3.0"',
       "slug: hoerspielkiste",
       "startup: application",
       "boot: auto",
@@ -189,7 +190,7 @@ describe("config.yaml (Textabgleich inkl. Einrückung)", () => {
         "      player_id: str",
         "      provider_instance: str",
         "  max_lautstaerke: int(0,100)",
-        "  admin_pin: password?",
+        "  admin_pin: password",
         "  ma_admin_token: password?",
       ].join("\n"),
     );

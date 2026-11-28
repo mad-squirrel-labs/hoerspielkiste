@@ -40,6 +40,7 @@ function gueltigeOptionen(): Optionen {
       },
     ],
     max_lautstaerke: 60,
+    admin_pin: GEHEIM_PIN,
   };
 }
 
@@ -73,7 +74,7 @@ describe("pruefeKonfiguration – gültige Optionen", () => {
     const k = pruefeKonfiguration(gueltigeOptionen());
     expect(k.maUrl).toBe("http://music-assistant.example:8095");
     expect(k.maxLautstaerke).toBe(60);
-    expect(k.adminPin).toBeUndefined();
+    expect(k.adminPin).toBe(GEHEIM_PIN);
     expect(k.maAdminToken).toBeUndefined();
     expect(k.kinder).toHaveLength(2);
     expect(k.kinder[0]).toEqual({
@@ -94,12 +95,11 @@ describe("pruefeKonfiguration – gültige Optionen", () => {
     }
   });
 
-  it("übernimmt gesetzte admin_pin und ma_admin_token; leere Strings gelten als nicht gesetzt", () => {
+  it("übernimmt gesetzte admin_pin und ma_admin_token; leeres ma_admin_token gilt als nicht gesetzt", () => {
     const gesetzt = pruefeKonfiguration({ ...gueltigeOptionen(), admin_pin: GEHEIM_PIN, ma_admin_token: GEHEIM_ADMIN });
     expect(gesetzt.adminPin).toBe(GEHEIM_PIN);
     expect(gesetzt.maAdminToken).toBe(GEHEIM_ADMIN);
-    const leer = pruefeKonfiguration({ ...gueltigeOptionen(), admin_pin: "", ma_admin_token: "" });
-    expect(leer.adminPin).toBeUndefined();
+    const leer = pruefeKonfiguration({ ...gueltigeOptionen(), ma_admin_token: "" });
     expect(leer.maAdminToken).toBeUndefined();
   });
 
@@ -237,6 +237,17 @@ describe("pruefeKonfiguration – Fehlerfälle", () => {
     const o = gueltigeOptionen();
     delete o.max_lautstaerke;
     erwarteFehler(o, "max_lautstaerke", /fehlt/);
+  });
+
+  it("admin_pin ist Pflicht (leer, fehlend, zu kurz, zu lang) – ohne den Wert zu nennen", () => {
+    const ohne = gueltigeOptionen();
+    delete ohne.admin_pin;
+    erwarteFehler(ohne, "admin_pin", /fehlt/);
+    erwarteFehler({ ...gueltigeOptionen(), admin_pin: "" }, "admin_pin", /fehlt/);
+    erwarteFehler({ ...gueltigeOptionen(), admin_pin: "123" }, "admin_pin", /4 bis 64/);
+    erwarteFehler({ ...gueltigeOptionen(), admin_pin: "  12  " }, "admin_pin", /4 bis 64/);
+    erwarteFehler({ ...gueltigeOptionen(), admin_pin: "x".repeat(65) }, "admin_pin", /4 bis 64/);
+    expect(fehlerVon({ ...gueltigeOptionen(), admin_pin: "987" }).message).not.toContain("987");
   });
 
   it("admin_pin und ma_admin_token mit falschem Typ bzw. nur Leerzeichen", () => {

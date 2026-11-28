@@ -92,6 +92,7 @@ describe("Serverstart", () => {
           { name: "Kind 1", farbe: "#3366CC", ma_token: GEHEIM, player_id: "player-test-1", provider_instance: "deezer--test-1" },
         ],
         max_lautstaerke: 60,
+        admin_pin: "geheim-pin-9876",
       }),
     );
     const e = await starte(

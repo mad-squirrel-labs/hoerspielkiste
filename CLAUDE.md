@@ -47,7 +47,6 @@ Im Wurzelverzeichnis (leiten an `hoerspielkiste/` weiter):
 8. **Öffentliches Repo.** Keine personenbezogenen Daten: keine Kindernamen, keine echten IP- oder MAC-Adressen, keine Konto- oder Profilnamen. Namen, Farben, Player-IDs und Instanz-IDs nur aus den App-Optionen. Tests und Screenshots mit erfundenen Namen; Platzhalter wie `<PI-IP>`, `deezer--<instanz-kind-1>`.
 
 ### Zusatzregeln
-- **Leere `admin_pin`** sperrt Not-Stopp, Diagnose und Favoriten-Abgleich absichtlich. Das ist kein Fehler und darf nicht „repariert“ werden.
-  - **Offen (Abweichung):** Der Code in `hoerspielkiste/src/server/api/eltern-routen.ts` lässt ohne `admin_pin` den Elternbereich samt dieser Funktionen offen (Auftrag 4.3: „hinter admin_pin, falls gesetzt“). Der Inhaber entscheidet; bis dahin gilt der Auftragstext oben.
+- **`admin_pin` ist Pflicht** (Entscheidung des Inhabers, ab 0.3.0): Ohne gültige PIN (4–64 Zeichen) startet die App nicht. Damit sind Not-Stopp, Diagnose und Favoriten-Abgleich nie ohne Anmeldung erreichbar. Nicht wieder optional machen.
 - **MA-API:** Verbindlich sind die `/api-docs` des laufenden MA-Servers (`commands.json`, `openapi.json`, `schemas.json`); Anhang A (`docs/projektdateien/3-AUFTRAG-Anhang-A-MusicAssistant-API.md`) ist nur Recherche.
 - Bestehende Tests bleiben grün; vor Abschluss laufen `npm run typecheck`, `npm test` und `npm run build`.

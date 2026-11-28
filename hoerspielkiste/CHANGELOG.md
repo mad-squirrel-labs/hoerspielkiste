@@ -2,6 +2,13 @@
 
 Alle Änderungen der HA-App „Hörspielkiste“. Versionierung nach [SemVer](https://semver.org/lang/de/).
 
+## 0.3.0
+
+- Geändert: `admin_pin` ist jetzt Pflicht (4 bis 64 Zeichen). Ohne PIN startet die App nicht und meldet im
+  Protokoll „admin_pin: fehlt – bitte in den App-Optionen eine PIN … setzen“. Damit sind Not-Stopp, Diagnose und
+  Favoriten-Abgleich nie ohne Anmeldung vom Kinder-Tablet aus erreichbar.
+  **Beim Update:** vor dem Neustart in den App-Optionen eine PIN eintragen.
+
 ## 0.2.0
 
 - Behoben: Geheimnisse (`ma_token` je Kind, `ma_admin_token`, `admin_pin`) werden jetzt auch in erfolgreichen

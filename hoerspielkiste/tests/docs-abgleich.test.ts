@@ -16,10 +16,11 @@ describe("DOCS.md passt zu config.yaml", () => {
     for (const o of [...schluessel, ...kindFelder]) expect(docs, o).toContain(`\`${o}\``);
   });
 
-  it("nennt Port 8099, Maskierung und Verhalten bei leerer admin_pin; keine IPv4 außer 127.x", () => {
+  it("nennt Port 8099, Maskierung und admin_pin als Pflicht; keine IPv4 außer 127.x", () => {
     expect(config).toMatch(/8099\/tcp: 8099/);
     expect(docs).toContain("8099");
-    expect(docs).toMatch(/admin_pin[\s\S]*leer[\s\S]*Bitte PIN setzen/);
+    expect(docs).toMatch(/### `admin_pin` \(Pflicht/);
+    expect(docs).toMatch(/startet die App nicht/);
     for (const text of [docs, lies("CHANGELOG.md")]) {
       const ips = (text.match(/\b\d{1,3}(?:\.\d{1,3}){3}\b/g) ?? []).filter((i) => !i.startsWith("127."));
       expect(ips).toEqual([]);

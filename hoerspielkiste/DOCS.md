@@ -21,7 +21,7 @@ Die App schreibt diese Werte nie ins Protokoll, nie in Fehlermeldungen und schic
 Zusätzlich werden alle erfolgreichen JSON-Antworten unter `/api/` vor dem Versand maskiert: Taucht ein konfigurierter
 Wert (`ma_token` eines Kindes, `ma_admin_token`, `admin_pin`) in einem Text auf, etwa in einem von Music Assistant
 gelieferten Namen, steht dort `***`. Schlüssel, Zahlen und die Struktur der Antwort bleiben unverändert; leere
-Optionen lösen keine Maskierung aus.
+optionale Werte (z. B. ein nicht gesetztes `ma_admin_token`) lösen keine Maskierung aus.
 
 ### `ma_url` (Pflicht)
 
@@ -53,11 +53,11 @@ deshalb nicht und meldet im Protokoll, welche Felder fehlen.
 
 Obergrenze der Lautstärke für die Kinder, ganze Zahl von 0 bis 100. Standard: 60.
 
-### `admin_pin` (optional, *password*)
+### `admin_pin` (Pflicht, *password*)
 
-Schützt den Elternbereich. Ist sie leer, gibt es keine Anmeldung: Status, Diagnose, Favoriten-Abgleich und Not-Stopp
-sind dann ohne PIN für alle Geräte im Heimnetz zugänglich, und die App warnt „Bitte PIN setzen“. Das ist so
-beabsichtigt (Entscheidung des Inhabers). Empfohlen: PIN setzen.
+Schützt den Elternbereich (Status, Diagnose, Favoriten-Abgleich, Not-Stopp). 4 bis 64 Zeichen. Ohne gültige PIN
+startet die App nicht und nennt im Protokoll den Grund (ohne den Wert). So sind die Elternfunktionen nie ohne
+Anmeldung vom Kinder-Tablet aus erreichbar.
 
 ### `ma_admin_token` (optional, *password*)
 
@@ -89,8 +89,7 @@ den Grund, nie den eingetragenen Wert.
   mit einem anderen Lautsprecher.“ – so wird nie ein fremder Raum gesteuert.
 - **PIN und Sitzung:** Nach richtiger PIN gilt eine Sitzung 15 Minuten (nur im Arbeitsspeicher, nach Neustart weg,
   als HttpOnly-Cookie). Nach 5 falschen PINs von derselben Adresse ist die Anmeldung 60 Sekunden gesperrt (jede weitere
-  Sperre doppelt so lang, höchstens 15 Minuten). Ohne `admin_pin` ist der ganze Elternbereich (Status, Diagnose, Abgleich,
-  Not-Stopp) für alle im Heimnetz ohne Anmeldung offen; die App warnt dann „Bitte PIN setzen“. Diagnose, Abgleich und
+  Sperre doppelt so lang, höchstens 15 Minuten). Diagnose, Abgleich und
   Not-Stopp nehmen nur Anfragen aus der App selbst an (gleiche Herkunft), nicht von fremden Webseiten. Läuft die Sitzung ab, schließt die App den Elternbereich von selbst und meldet
   „Der Elternbereich wurde aus Sicherheitsgründen geschlossen.“
 - **Elternbereich:** Abschnitte Status, Diagnose, Gerätestart („Dieses Gerät startet im Bereich …“), Favoriten
