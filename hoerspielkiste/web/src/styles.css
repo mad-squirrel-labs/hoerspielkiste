@@ -1131,6 +1131,20 @@ h1:focus {
   font-weight: 700;
 }
 
+.details__knopf {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
 .technisch {
   font-size: 14px;
   line-height: 1.4;

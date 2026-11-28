@@ -1,5 +1,5 @@
 name: Hörspielkiste
-version: "0.1.0"
+version: "0.2.0"
 slug: hoerspielkiste
 description: Kindgerechte Fernbedienung für Hörspiele und Musik aus Music Assistant – nur im Heimnetz.
 url: https://github.com/mad-squirrel-labs

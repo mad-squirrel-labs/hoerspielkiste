@@ -43,6 +43,18 @@ function StatusSektion({ zustand, neuLaden }: { zustand: DatenZustand<ElternStat
 
 type DiagnoseZustand = { art: "bereit" } | DatenZustand<DiagnoseAntwort>;
 
+/** Technische Details je Befehl: natives, initial geschlossenes details/summary (Tastatur und Screenreader nativ). */
+function DiagnoseDetail({ id, befehl, detail }: { id: string; befehl: string; detail: string }) {
+  return (
+    <details className="details">
+      <summary className="ziel details__knopf">{`Technische Details zu ${befehl}`}</summary>
+      <p id={id} className="technisch">
+        {detail}
+      </p>
+    </details>
+  );
+}
+
 function DiagnoseSektion({ zustand, starten, kindName }: { zustand: DiagnoseZustand; starten: () => void; kindName: (k: KindId | null) => string }) {
   const knopf = (text: string) => (
     <button type="button" className="ziel knopf knopf--primaer knopf--breit" onClick={starten}>
@@ -88,10 +100,7 @@ function DiagnoseSektion({ zustand, starten, kindName }: { zustand: DiagnoseZust
             </td>
             <td data-label="Detail">
               {p.detail ? (
-                <details className="details">
-                  <summary className="ziel">Details anzeigen</summary>
-                  <p className="technisch">{p.detail}</p>
-                </details>
+                <DiagnoseDetail id={`diagnose-detail-${i}`} befehl={p.befehl} detail={p.detail} />
               ) : (
                 "–"
               )}

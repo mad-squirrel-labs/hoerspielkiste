@@ -8,9 +8,6 @@ auch wenn das Tablet oder Handy gesperrt ist.
 Die App läuft ausschließlich im Heimnetz. Sie lädt nichts aus dem Internet nach, sendet keine Telemetrie und
 zeigt nur Daten an, die Music Assistant liefert.
 
-> **Stand 0.1.0:** Dies ist das Grundgerüst. Die App prüft die Optionen und zeigt eine Startseite.
-> Bibliothek, Suche und Wiedergabe folgen in späteren Versionen.
-
 ## Aufruf
 
 Nach dem Start ist die Oberfläche unter `http://<PI-IP>:8099/` erreichbar
@@ -21,6 +18,10 @@ Nach dem Start ist die Oberfläche unter `http://<PI-IP>:8099/` erreichbar
 Alle Optionen werden in Home Assistant unter **Einstellungen → Apps → Hörspielkiste → Konfiguration** eingetragen.
 Felder vom Typ *password* (`ma_token`, `admin_pin`, `ma_admin_token`) werden in Home Assistant maskiert angezeigt.
 Die App schreibt diese Werte nie ins Protokoll, nie in Fehlermeldungen und schickt sie nie an den Browser.
+Zusätzlich werden alle erfolgreichen JSON-Antworten unter `/api/` vor dem Versand maskiert: Taucht ein konfigurierter
+Wert (`ma_token` eines Kindes, `ma_admin_token`, `admin_pin`) in einem Text auf, etwa in einem von Music Assistant
+gelieferten Namen, steht dort `***`. Schlüssel, Zahlen und die Struktur der Antwort bleiben unverändert; leere
+Optionen lösen keine Maskierung aus.
 
 ### `ma_url` (Pflicht)
 
@@ -54,7 +55,9 @@ Obergrenze der Lautstärke für die Kinder, ganze Zahl von 0 bis 100. Standard: 
 
 ### `admin_pin` (optional, *password*)
 
-Schützt den Elternbereich. Leer lassen, wenn kein Schutz gewünscht ist.
+Schützt den Elternbereich. Ist sie leer, gibt es keine Anmeldung: Status, Diagnose, Favoriten-Abgleich und Not-Stopp
+sind dann ohne PIN für alle Geräte im Heimnetz zugänglich, und die App warnt „Bitte PIN setzen“. Das ist so
+beabsichtigt (Entscheidung des Inhabers). Empfohlen: PIN setzen.
 
 ### `ma_admin_token` (optional, *password*)
 
@@ -90,9 +93,13 @@ den Grund, nie den eingetragenen Wert.
   Not-Stopp) für alle im Heimnetz ohne Anmeldung offen; die App warnt dann „Bitte PIN setzen“. Diagnose, Abgleich und
   Not-Stopp nehmen nur Anfragen aus der App selbst an (gleiche Herkunft), nicht von fremden Webseiten. Läuft die Sitzung ab, schließt die App den Elternbereich von selbst und meldet
   „Der Elternbereich wurde aus Sicherheitsgründen geschlossen.“
+- **Elternbereich:** Abschnitte Status, Diagnose, Gerätestart („Dieses Gerät startet im Bereich …“), Favoriten
+  (Abgleich), Not-Stopp („Beide Lautsprecher stoppen“) und Hinweise.
 - **Diagnose:** Startet nur über den Knopf „Diagnose starten“. Danach zeigt der Elternbereich eine Tabelle „Befehl → OK/Fehler“ für alle lesenden Music-Assistant-Befehle,
   die die App je Kind nutzt, und prüft, ob der Bibliotheksfilter für beide Kinder unterschiedliche Ergebnisse
-  liefert. Steuernde Befehle (Abspielen, Lautstärke) werden dabei nicht ausgelöst.
+  liefert. Steuernde Befehle (Abspielen, Lautstärke) werden dabei nicht ausgelöst. Technische Details je Befehl sind
+  eingeklappt und lassen sich über den Knopf „Technische Details zu <Befehl> anzeigen“ per Klick, Enter oder
+  Leertaste öffnen und wieder schließen.
 - **Herz (Favoriten) ausgeblendet:** Favoriten setzen oder entfernen ist abgeschaltet. Es ist noch nicht geprüft,
   dass Music Assistant einen Favoriten, den die App mit dem Token eines Kindes setzt, im Profil genau dieses Kindes
   speichert und nicht im Profil des anderen Kindes oder für alle. Bis das am echten Server geprüft ist, meldet die

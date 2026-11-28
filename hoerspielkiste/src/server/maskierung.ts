@@ -143,3 +143,30 @@ function stelleTypenWiederHer(original: unknown, maskiert: unknown, ausgenommen:
   }
   return maskiert;
 }
+
+/** Ersetzt nur die exakt bekannten Geheimnisse (Teilstring, längere zuerst); keine Schlüssel-Heuristik. */
+function ersetzeGeheimnisse(text: string, geheimnisse: readonly string[]): string {
+  const sortiert = [...new Set(geheimnisse.filter((g) => typeof g === "string" && g.length > 0))].sort(
+    (a, b) => b.length - a.length,
+  );
+  let ergebnis = text;
+  for (const g of sortiert) ergebnis = ergebnis.split(g).join(PLATZHALTER);
+  return ergebnis;
+}
+
+/**
+ * Maskiert in (verschachtelten) Objekten und Arrays alle String-Werte per
+ * Teilstring-Ersetzung der konfigurierten Geheimnisse. Schlüsselnamen, Zahlen, Booleans, null und die Struktur bleiben
+ * unverändert; Nicht-Geheimnisse (auch Texte wie "Pin: …") werden nicht angefasst. Leere Geheimnisse werden ignoriert.
+ */
+export function maskiereStrings(wert: unknown, geheimnisse: readonly string[], tiefe = 0): unknown {
+  if (typeof wert === "string") return ersetzeGeheimnisse(wert, geheimnisse);
+  if (tiefe > 50) return PLATZHALTER;
+  if (Array.isArray(wert)) return wert.map((w) => maskiereStrings(w, geheimnisse, tiefe + 1));
+  if (typeof wert === "object" && wert !== null) {
+    const kopie: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(wert)) kopie[k] = maskiereStrings(v, geheimnisse, tiefe + 1);
+    return kopie;
+  }
+  return wert;
+}

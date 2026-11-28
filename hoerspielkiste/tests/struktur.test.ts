@@ -73,8 +73,9 @@ describe("HA-App-Struktur", () => {
     }
   });
 
-  it("CHANGELOG.md enthält 0.1.0", () => {
+  it("CHANGELOG.md enthält 0.1.0 und 0.2.0", () => {
     expect(lies("CHANGELOG.md")).toMatch(/^## 0\.1\.0$/m);
+    expect(lies("CHANGELOG.md")).toMatch(/^## 0\.2\.0$/m);
   });
 
   it("App-Version stimmt in config.yaml, package.json, Dockerfile-Label und Server überein", () => {
@@ -136,7 +137,7 @@ describe("config.yaml (Textabgleich inkl. Einrückung)", () => {
   it("Grunddaten, Port, webui, arch", () => {
     for (const z of [
       "name: Hörspielkiste",
-      'version: "0.1.0"',
+      'version: "0.2.0"',
       "slug: hoerspielkiste",
       "startup: application",
       "boot: auto",
@@ -319,5 +320,13 @@ describe("Datenschutz im Repository", () => {
       }
     }
     expect(funde).toEqual([]);
+  });
+});
+
+describe("README Diagnose-Abnahme", () => {
+  it("erwartet nicht, dass alle Diagnosezeilen OK zeigen, und nennt übersprungene Befehle", () => {
+    const readme = readFileSync(join(REPO, "README.md"), "utf8");
+    expect(readme).not.toMatch(/alle Zeilen der Tabelle zeigen OK/);
+    expect(readme).toMatch(/absichtlich übersprungene Befehle/i);
   });
 });

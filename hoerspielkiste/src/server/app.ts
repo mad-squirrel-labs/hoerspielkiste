@@ -15,7 +15,7 @@ import { maHttpBasis } from "./api/medien.ts";
 import { oeffentlicheKinder, type Konfiguration } from "./konfiguration.ts";
 import type { AdminClient } from "./ma/admin-client.ts";
 import { erzeugeMaClients, geheimnisseAus } from "./ma/fabrik.ts";
-import { erzeugeMaskierer, maskierenderLogger, type Logger, type Maskierer } from "./maskierung.ts";
+import { erzeugeMaskierer, maskierenderLogger, maskiereStrings, type Logger, type Maskierer } from "./maskierung.ts";
 
 /** MA-Zugang der App (MaClients aus src/server/ma/ erfüllt das). */
 export interface MaZugang {
@@ -57,7 +57,9 @@ function fehler(code: FehlerAntwort["fehler"]["code"], nachricht: string): Fehle
 export function erstelleApp(optionen: AppOptionen): Hono {
   const { webVerzeichnis, version, konfiguration } = optionen;
   const jetzt = optionen.jetzt ?? Date.now;
-  const maskierer: Maskierer = erzeugeMaskierer(konfiguration ? geheimnisseAus(konfiguration) : []);
+  // Alle gesetzten Geheimnisse werden maskiert, auch sehr kurze; nur leere Werte entfallen.
+  const geheimnisse = (konfiguration ? geheimnisseAus(konfiguration) : []).filter((g) => g.length > 0);
+  const maskierer: Maskierer = erzeugeMaskierer(geheimnisse);
   const logger = maskierenderLogger(optionen.logger ?? console, maskierer);
   const absender = optionen.absender ?? socketAbsender;
   const app = new Hono();
@@ -72,6 +74,27 @@ export function erstelleApp(optionen: AppOptionen): Hono {
       onError: (c) => c.json(fehler("UNGUELTIGE_ANFRAGE", "Die Anfrage ist zu groß."), 400),
     }),
   );
+
+  // Erfolgreiche JSON-Antworten unter /api/ werden vor dem Versand maskiert (Status 2xx, application/json).
+  app.use("/api/*", async (c, next) => {
+    await next();
+    const res = c.res;
+    if (res.status < 200 || res.status > 299) return;
+    if (!(res.headers.get("content-type") ?? "").toLowerCase().includes("application/json")) return;
+    let daten: unknown;
+    try {
+      daten = JSON.parse(await res.clone().text());
+    } catch {
+      // Fail-closed: nicht prüfbarer JSON-Text wird nicht ausgeliefert.
+      logger.error("Antwort konnte nicht maskiert werden.");
+      c.res = c.json(fehler("INTERNER_FEHLER", "Die Antwort konnte nicht verarbeitet werden."), 500);
+      return;
+    }
+    const koerper = JSON.stringify(maskiereStrings(daten, geheimnisse));
+    const headers = new Headers(res.headers);
+    headers.delete("content-length");
+    c.res = new Response(koerper, { status: res.status, statusText: res.statusText, headers });
+  });
 
   app.get(ENDPUNKTE.health.pfad, (c) => {
     const antwort: HealthAntwort = { status: "ok", version };

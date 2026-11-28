@@ -107,10 +107,25 @@ describe("Elternbereich mit PIN", () => {
     expect(zeilen[1]).toHaveTextContent("Fehler");
     // Technisches Fehlerdetail ist standardmäßig eingeklappt und erst nach Aufklappen sichtbar.
     const detail = within(zeilen[1]!).getByText("nicht erlaubt");
-    expect(detail.closest("details")).not.toHaveAttribute("open");
     expect(detail).not.toBeVisible();
-    await userEvent.click(within(zeilen[1]!).getByText("Details anzeigen"));
-    expect(detail.closest("details")).toHaveAttribute("open");
+    const umschalter = within(zeilen[1]!).getByText("Technische Details zu music/favorites/add_item");
+    expect(umschalter.tagName).toBe("SUMMARY");
+    const details = umschalter.closest("details")!;
+    expect(details).not.toHaveAttribute("open");
+    // Übersicht bleibt ohne Aufklappen sichtbar, Zeilen ohne Detail haben kein details-Element.
+    expect(zeilen[0]!.querySelector("details")).toBeNull();
+    await userEvent.click(umschalter);
+    expect(details).toHaveAttribute("open");
+    expect(detail).toBeVisible();
+    await userEvent.click(umschalter);
+    expect(details).not.toHaveAttribute("open");
+    expect(detail).not.toBeVisible();
+    // Tastatur: Summary ist per Tab erreichbar (nativer Fokus, kein tabindex=-1). Enter/Leertaste-Aktivierung
+    // ist ein Browser-Verhalten von <summary>, das jsdom nicht nachbildet; dort wird es nicht geprüft.
+    expect(umschalter).not.toHaveAttribute("tabindex", "-1");
+    (document.activeElement as HTMLElement | null)?.blur();
+    for (let i = 0; i < 40 && document.activeElement !== umschalter; i++) await userEvent.tab();
+    expect(umschalter).toHaveFocus();
     expect(screen.getByRole("button", { name: `Beide Lautsprecher stoppen` })).toBeInTheDocument();
     const statusAufruf = holen.mock.calls.find(([u]) => String(u) === "/api/eltern/status");
     expect(statusAufruf?.[1]?.credentials).toBe("same-origin");

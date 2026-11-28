@@ -29,6 +29,180 @@ Der API-Vertrag zwischen Server und Oberfläche steht verbindlich in
 [`hoerspielkiste/src/shared/api-typen.ts`](hoerspielkiste/src/shared/api-typen.ts). Änderungen nur dort und auf
 beiden Seiten nachziehen.
 
+## Inbetriebnahme in Home Assistant
+
+Schritt für Schritt, für Einsteiger. Alles geschieht im Browser in Home Assistant (HA).
+
+1. **Einstellungen → Apps → App-Store → ⋮ → Repositories** öffnen (⋮ = die drei Punkte oben rechts).
+2. Im Feld „Hinzufügen“ `https://github.com/mad-squirrel-labs/hoerspielkiste` eintragen und auf **Hinzufügen** tippen, dann **Schließen**.
+3. Die Seite neu laden (F5). Im App-Store ganz unten erscheint der Abschnitt mit der App **„Hörspielkiste“**. Antippen → **Installieren**
+   (der Bau auf dem Pi dauert einige Minuten).
+4. Noch **nicht starten**. Zuerst Music Assistant einrichten (Abschnitt unten) und die Tokens bereithalten.
+5. In der App den Reiter **Konfiguration** öffnen und die Optionen ausfüllen (Tabelle unten). Mit **Speichern** bestätigen.
+6. Reiter **Info**: **Starten**. Optional **Beim Booten starten** an lassen (ist der Standard: `boot: auto`).
+7. Im Reiter **Info** auf **Oberfläche öffnen** tippen oder im Browser `http://<PI-IP>:8099/` aufrufen.
+   `<PI-IP>` ist die Adresse des Raspberry Pi im Heimnetz (steht nur bei dir, nie im Repository).
+
+### Optionen (Quelle: `hoerspielkiste/config.yaml`)
+
+| Option | Typ | Pflicht | Standard | Bedeutung | Platzhalterbeispiel |
+|---|---|---|---|---|---|
+| `ma_url` | URL | ja | `http://d5369777-music-assistant:8095` | Adresse von Music Assistant (siehe Abschnitt „ma_url“ weiter unten) | `http://<PI-IP>:8095` |
+| `kinder` | Liste | ja | zwei Einträge (Kind 1, Kind 2) | Je Kind ein Eintrag mit den fünf Feldern darunter. Namen, `player_id` und `provider_instance` müssen je eindeutig sein | siehe YAML unten |
+| `kinder[].name` | Text | ja | `Kind 1` / `Kind 2` | Anzeigename im Bereich des Kindes | `Kind 1` |
+| `kinder[].farbe` | Farbe `#RRGGBB` | ja | `#3366CC` / `#CC6633` | Farbe des Bereichs | `#3366CC` |
+| `kinder[].ma_token` | Passwort | ja | leer | Langlebiger Music-Assistant-Token des Benutzers `kind1` bzw. `kind2` | `<token-kind-1>` |
+| `kinder[].player_id` | Text | ja | leer | ID des Lautsprechers dieses Kindes in Music Assistant | `<player-id-kind-1>` |
+| `kinder[].provider_instance` | Text | ja | leer | Instanz-ID der Deezer-Quelle dieses Kindes, Form `deezer--<instanz>` | `<instanz-kind-1>` |
+| `max_lautstaerke` | Zahl 0–100 | ja | `60` | Höchste Lautstärke, die die Kinder einstellen können | `60` |
+| `admin_pin` | Passwort | optional | leer | PIN für den Elternbereich (siehe dort) | `<pin>` |
+| `ma_admin_token` | Passwort | optional | leer | Token eines MA-Admin-Benutzers, **nur** für den Favoriten-Abgleich | `<token-admin>` |
+
+Hinweis: Leere Pflichtfelder (`ma_token`, `player_id`, `provider_instance`) sind die Standardwerte. Solange du sie nicht
+ausfüllst, ist die App nicht benutzbar. Ungültige Optionen beenden die App mit einer deutschen Meldung im Protokoll
+(Reiter **Protokoll**), ohne Werte zu nennen.
+
+Beispiel (nur Platzhalter, in der HA-Oberfläche als YAML-Ansicht über ⋮ → **In YAML bearbeiten**):
+
+```yaml
+ma_url: "http://<PI-IP>:8095"
+kinder:
+  - name: "Kind 1"
+    farbe: "#3366CC"
+    ma_token: "<token-kind-1>"
+    player_id: "<player-id-kind-1>"
+    provider_instance: "deezer--<instanz-kind-1>"
+  - name: "Kind 2"
+    farbe: "#CC6633"
+    ma_token: "<token-kind-2>"
+    player_id: "<player-id-kind-2>"
+    provider_instance: "deezer--<instanz-kind-2>"
+max_lautstaerke: 60
+admin_pin: "<pin>"
+ma_admin_token: "<token-admin>"
+```
+
+## Music Assistant einrichten
+
+Alle Klickpfade in diesem Abschnitt sind **nicht am echten System geprüft**; verbindlich ist die API-Beschreibung auf dem
+laufenden Server unter `http://<PI-IP>:8095/api-docs` (dort `commands.json`, `openapi.json`, `schemas.json`).
+
+1. **Benutzer anlegen:** In Music Assistant die Benutzerverwaltung öffnen (UNGEPRÜFT: vermutlich **Einstellungen → Benutzer**)
+   und zwei Benutzer anlegen: `kind1` und `kind2`. Rolle jeweils **user** – keine Gäste (Gäste können keine langlebigen
+   Tokens erzeugen) und keine Admins.
+2. **Quellen-Filter:** Pro Benutzer nur die eigene Deezer-Quelle freigeben (`kind1` nur Quelle „Kind 1“, `kind2` nur Quelle
+   „Kind 2“). UNGEPRÜFT: Ort der Einstellung in der MA-Oberfläche (Benutzerdetails).
+3. **Player-Filter:** Pro Benutzer nur den eigenen Lautsprecher freigeben (`kind1` nur WiiM Kind 1, `kind2` nur WiiM Kind 2).
+   UNGEPRÜFT: Ort der Einstellung.
+4. **Explizite Inhalte:** `allow_explicit` für beide Benutzer **aus** lassen bzw. ausschalten (UNGEPRÜFT: Ort der Einstellung).
+5. **Langlebige Tokens erzeugen:** Als `kind1` bzw. `kind2` anmelden und einen langlebigen Token erzeugen.
+   **UNGEPRÜFT:** vermutlich unter **Einstellungen → Profil** (laut Client-Dokumentation, Anhang A.2 [?]). Der Token wird nur einmal
+   angezeigt; sofort in die App-Option `kinder[].ma_token` des richtigen Kindes eintragen. Token nie in Chats, Tickets oder
+   das Repository schreiben.
+6. **Optional Admin-Token** (nur für den Favoriten-Abgleich): Token eines Admin-Benutzers in `ma_admin_token` eintragen.
+7. **`player_id` ermitteln:** UNGEPRÜFT: in Music Assistant unter **Einstellungen → Player** den Lautsprecher des Kindes öffnen;
+   die ID steht in den Player-Details. Alternativ (UNGEPRÜFT) liefert der MA-Befehl `players/all` die IDs, siehe `/api-docs` auf dem MA-Server; die Diagnose der App zeigt keine Player-IDs an.
+8. **`provider_instance` ermitteln:** UNGEPRÜFT: unter **Einstellungen → Musikquellen** die Deezer-Quelle des Kindes öffnen
+   (Anbieterdetails). Die Instanz-ID hat die Form `deezer--<instanz>`; die ganze Zeichenkette eintragen.
+
+Danach in HA die App-Optionen speichern und die App neu starten.
+
+## Elternbereich und Diagnose
+
+Der Elternbereich ist vom Startbildschirm aus erreichbar. Stand des Codes:
+
+- **PIN:** Ist `admin_pin` gesetzt, fragt die App die PIN ab (`web/src/eltern/PinEingabe.tsx`). Die Sitzung gilt 15 Minuten
+  (Cookie, nur im Heimnetz). Nach mehreren Fehlversuchen wird kurz gesperrt (`src/server/eltern.ts`, `eltern-routen.ts`).
+- **Diagnose** (Bereich „Diagnose“): Tabelle mit den Spalten **Befehl**, **Status** (OK/Fehler; übersprungene Befehle erscheinen ebenfalls als „Fehler“, Grund im Detail) und **Detail**; die Details
+  lassen sich per **Details anzeigen** aufklappen. Alle Texte laufen durch die Maskierung (`src/server/maskierung.ts`), es
+  erscheinen keine Tokens oder PIN. Über die Oberfläche laufen nur lesende Prüfungen (`steuerndeBefehle: false`,
+  `src/server/api/eltern-routen.ts`); steuernde Prüfungen wie der Abspieltest sind in der Oberfläche nicht auslösbar.
+- **Leere `admin_pin`:** Der Auftrag (4.3) schützt den Elternbereich nur „falls gesetzt“. Der Code sperrt den Elternbereich bei leerer PIN **nicht**. Er ist dann für
+  jede Person im Heimnetz **offen** (Not-Stopp, Diagnose, Abgleich) und zeigt die Warnung „Bitte PIN setzen“
+  (`src/server/api/eltern-routen.ts`, `PIN_SETZEN_HINWEIS`). **Deshalb unbedingt eine `admin_pin` setzen.**
+- **`ma_admin_token`:** wird nur für den Favoriten-Abgleich (`music/sync`) verwendet (`src/server/ma/admin-client.ts`). Fehlt er, ist
+  der Knopf **Favoriten jetzt abgleichen** nicht sichtbar; stattdessen steht dort ein Hinweis.
+- **Gerätestart:** Unter **Gerätestart → „Dieses Gerät startet mit“** wählt man pro Gerät (im Browser gespeichert):
+  Startbildschirm, Kind 1 oder Kind 2.
+- **Not-Stopp** hält die Wiedergabe der Kinder an.
+
+### Screenshots
+
+Die Bilder sind **noch nicht erzeugt** (in der Entwicklungsumgebung gab es keinen Zugriff auf eine laufende Instanz mit Testdaten;
+es gibt bewusst keine Platzhalterbilder). Erzeugen: siehe [`docs/screenshots/README.md`](docs/screenshots/README.md).
+Erwartete Dateien, jeweils mit erfundenen Testdaten:
+
+- `docs/screenshots/startbildschirm.png`
+- `docs/screenshots/kinderbereich.png`
+- `docs/screenshots/jetzt-laeuft.png`
+- `docs/screenshots/elternbereich.png`
+
+## Abnahme-Checkliste (beim Inhaber)
+
+Nach Projektdatei 2, Abschnitt 8.2. **Nichts davon wurde bisher am echten System geprüft.**
+
+- [ ] **1. App installieren:** HA → **Einstellungen → Apps → App-Store → ⋮ → Repositories** → Repository-URL hinzufügen → App „Hörspielkiste“
+      **Installieren** → **Konfiguration** ausfüllen → **Starten**. *Erwartet:* Reiter **Protokoll** ohne Fehlermeldung, `http://<PI-IP>:8099/` zeigt den Startbildschirm.
+- [ ] **2. Music Assistant vorbereiten:** In MA Benutzer `kind1`/`kind2` (Rolle user) anlegen, Quellen- und Player-Filter setzen,
+      Tokens erzeugen, in die App-Optionen eintragen, speichern, App neu starten. *Erwartet:* Die App startet ohne Optionsfehler.
+- [ ] **3. Diagnose:** Startbildschirm → **Elternbereich** → PIN eingeben (falls gesetzt) → Bereich **Diagnose** → **Diagnose starten** klicken. *Erwartet:* nach der Prüfung erscheint die Tabelle, Zeilen für lesende Prüfungen zeigen OK. Absichtlich übersprungene Befehle (Abspielen, Springen, Play/Pause, Stopp, Weiter, Zurück, Favorit setzen/entfernen; ggf. Filterprüfung bei weniger als zwei Kindern) zeigt die Oberfläche derzeit ebenfalls als „Fehler“, erkennbar am Detail (z. B. „würde die laufende Wiedergabe verändern“); das ist kein Einrichtungsfehler. Jede andere Zeile mit „Fehler“ ist einer.
+- [ ] **4. Kind 1:** Bereich Kind 1 → „Bibi & Tina“ aus der Bibliothek antippen. *Erwartet:* Wiedergabe auf WiiM Kind 1.
+- [ ] **5. Kind 2:** Zurück zum Startbildschirm → Bereich Kind 2 → „Die Fuchsbande“ starten. *Erwartet:* Wiedergabe auf WiiM Kind 2, Kind 1 läuft ungestört weiter.
+- [ ] **6. Suche:** Bereich Kind 1 → Suche → „Haferhorde“. *Erwartet:* nur Treffer aus der Quelle von Kind 1; ein angetippter Treffer spielt auf dem Lautsprecher von Kind 1.
+- [ ] **7. Tablet sperren:** Tablet-Bildschirm sperren, einige Minuten warten, entsperren. *Erwartet:* beide Wiedergaben laufen weiter, die Anzeige ist aktuell.
+- [ ] **8. Maximale Lautstärke:** Im Bereich eines Kindes den Lautstärkeregler über das Maximum ziehen. *Erwartet:* Die Lautstärke bleibt bei `max_lautstaerke`.
+- [ ] **9. MA neu starten:** HA → **Einstellungen → Apps → Music Assistant → Neu starten**. *Erwartet:* Die Hörspielkiste zeigt in der Zwischenzeit einen verständlichen Hinweis und verbindet sich danach selbst wieder.
+- [ ] **10. Kein Zugriff von außen:** Mit dem Handy im Mobilfunk (WLAN aus) `http://<PI-IP>:8099/` öffnen. *Erwartet:* nichts erreichbar. Die App ist nur für das Heimnetz gedacht und bietet keinen Fernzugriff; die API-Routen (`/api…`) prüfen die Socket-Adresse auf Privat-IP (`src/server/api/heimnetz.ts`, `X-Forwarded-For` wird ignoriert). Das schützt **nicht** gegen Portfreigaben, Weiterleitungen oder Reverse-Proxys im Router/Heimnetz (UNGEPRÜFT: hinter einem lokalen Proxy erscheint dessen Privat-IP als Absender), und die statischen Seiten der Oberfläche werden ohne Heimnetz-Prüfung ausgeliefert. Deshalb keinen Port 8099 ins Internet freigeben; der Test dient der Bestätigung.
+
+## Jährliche Token-Erneuerung
+
+Langlebige MA-Tokens gelten **365 Tage** ohne Verlängerung. Ist das Ablaufdatum aus dem Token lesbar (JWT mit `exp`;
+`src/server/api/token-ablauf.ts`), zeigt der Elternbereich **ab 30 Tagen vor Ablauf** den Hinweis „Token läuft bald ab“ mit dem Namen des Kindes.
+Ist das Datum nicht ermittelbar, erscheint kein Hinweis – dann Erinnerung im Kalender setzen (ca. 11 Monate nach Erzeugung).
+
+1. In Music Assistant als `kind1` bzw. `kind2` einen **neuen** Token erzeugen (UNGEPRÜFT: vermutlich **Einstellungen → Profil**).
+2. In HA **Einstellungen → Apps → Hörspielkiste → Konfiguration** den `ma_token` des Kindes ersetzen, **Speichern**.
+3. Reiter **Info → Neu starten**.
+4. Elternbereich → **Diagnose**: alles OK.
+5. Den alten Token in Music Assistant widerrufen (UNGEPRÜFT: vermutlich im selben Profilbereich).
+
+## Android-Tablet als Vollbild/Kiosk
+
+Alle Schritte sind herstellerabhängig und **UNGEPRÜFT**. Beispiel mit Chrome:
+
+1. Im Heimnetz-WLAN `http://<PI-IP>:8099/` öffnen.
+2. Menü ⋮ → **Zum Startbildschirm hinzufügen**. Ohne HTTPS entsteht eine einfache Verknüpfung (keine installierbare App), das genügt.
+3. Künftig über das Symbol auf dem Startbildschirm starten; je nach Browser öffnet sich die Seite ohne Adressleiste.
+   Falls nicht: im Browser den Vollbildmodus nutzen.
+4. Bildschirm-Timeout in den Android-Einstellungen (Display) verlängern, damit das Tablet nicht ständig sperrt.
+5. Optional **Bildschirmfixierung** (Android: Übersicht → App-Symbol → Fixieren), damit Kinder die Seite nicht verlassen.
+6. Optional im Elternbereich **Gerätestart → „Dieses Gerät startet mit“** auf Kind 1 oder Kind 2 stellen.
+
+## Fehlerbehebung
+
+**1. Music Assistant nicht erreichbar**
+Ursache: falsche `ma_url`, Music Assistant gestoppt oder Hostname geändert.
+1. HA → **Einstellungen → Apps → Music Assistant**: läuft die App? Sonst **Starten**.
+2. Hostname ablesen (Abschnitt „ma_url“ unten) und `ma_url` ggf. auf `http://<PI-IP>:8095` setzen.
+3. Hörspielkiste speichern und neu starten, Diagnose im Elternbereich prüfen.
+
+**2. Token abgelaufen**
+Ursache: 365 Tage sind um oder der Token wurde widerrufen; Diagnose meldet Fehler bei der Anmeldung.
+1. Schritte aus „Jährliche Token-Erneuerung“ ausführen.
+2. App neu starten, Diagnose prüfen.
+
+**3. Lautsprecher antwortet nicht**
+Ursache: WiiM aus, nicht im Netz oder falsche `player_id`.
+1. Lautsprecher einschalten, LAN/WLAN prüfen.
+2. In Music Assistant unter **Einstellungen → Player** prüfen, ob der Player verfügbar ist (UNGEPRÜFT: Pfad).
+3. `player_id` des Kindes in den App-Optionen mit MA vergleichen, speichern, App neu starten.
+
+**4. PIN vergessen**
+Ursache: Die PIN wird nicht angezeigt, nur ihr Hash geprüft.
+1. HA → **Einstellungen → Apps → Hörspielkiste → Konfiguration**.
+2. `admin_pin` auf eine neue PIN ändern, **Speichern**.
+3. **Info → Neu starten**. Danach die neue PIN verwenden.
+
 ## Lokale Entwicklung
 
 Voraussetzung: Node.js 22 (siehe `.nvmrc`).
@@ -178,3 +352,10 @@ der Server-Quellcode 2.10.13 ist dort nicht verfügbar. **[V]** im Quelltext gel
 - Soll `admin_pin` auf ein Format (z. B. 4–8 Ziffern) beschränkt werden? Derzeit: beliebiger nicht leerer Text.
 - Die URL in `repository.yaml` geht von `mad-squirrel-labs/hoerspielkiste` aus; bei anderem Repository-Namen anpassen.
 - Docker-Build auf dem Pi und Installation in Home Assistant sind noch nicht auf echter Hardware geprüft.
+- Tests A–E (Hörtests am echten System, Projektdatei 4) stehen aus und liegen beim Inhaber.
+- Automatische Wiedergabe (Autoplay) ist am echten System zu verifizieren (O1); der Code schaltet sie nach jedem Start aus.
+- Backup zusätzlich auf USB-Stick oder Netzwerkspeicher einrichten (bisher nur lokale tägliche Backups).
+- Token-UI-Pfad in Music Assistant (vermutlich Einstellungen → Profil) ist UNGEPRÜFT, ebenso die Pfade für Benutzer, Filter, Player-ID und Instanz-ID.
+- Favoriten-Herz: im Code vorhanden, aber abgeschaltet (`FAVORITEN_SCHREIBEN_VERIFIZIERT = false` in `src/server/app.ts`); Schreibweg ins richtige Kinderprofil ungeprüft (O4).
+- Leere `admin_pin` lässt den Elternbereich offen (Warnhinweis). Soll sie ihn stattdessen sperren? Entscheidung beim Inhaber.
+- Screenshots unter `docs/screenshots/` fehlen noch.

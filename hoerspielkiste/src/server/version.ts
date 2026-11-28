@@ -1,2 +1,2 @@
 /** App-Version (SemVer). Muss mit hoerspielkiste/config.yaml und package.json übereinstimmen (per Test geprüft). */
-export const APP_VERSION = "0.1.0";
+export const APP_VERSION = "0.2.0";
