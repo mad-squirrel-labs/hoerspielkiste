@@ -1,0 +1,43 @@
+name: Hörspielkiste
+version: "0.1.0"
+slug: hoerspielkiste
+description: Kindgerechte Fernbedienung für Hörspiele und Musik aus Music Assistant – nur im Heimnetz.
+url: https://github.com/mad-squirrel-labs
+arch:
+  - aarch64
+  - amd64
+startup: application
+boot: auto
+init: true
+ports:
+  8099/tcp: 8099
+ports_description:
+  8099/tcp: Weboberfläche der Hörspielkiste
+webui: "http://[HOST]:[PORT:8099]/"
+options:
+  ma_url: "http://d5369777-music-assistant:8095"
+  kinder:
+    - name: "Kind 1"
+      farbe: "#3366CC"
+      ma_token: ""
+      player_id: ""
+      provider_instance: ""
+    - name: "Kind 2"
+      farbe: "#CC6633"
+      ma_token: ""
+      player_id: ""
+      provider_instance: ""
+  max_lautstaerke: 60
+  admin_pin: ""
+  ma_admin_token: ""
+schema:
+  ma_url: url
+  kinder:
+    - name: str
+      farbe: match(^#[0-9A-Fa-f]{6}$)
+      ma_token: password
+      player_id: str
+      provider_instance: str
+  max_lautstaerke: int(0,100)
+  admin_pin: password?
+  ma_admin_token: password?

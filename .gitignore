@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+test-results/
+qa-pruefbilder/
+.env
+.env.*
+*.log
+
+node_modules

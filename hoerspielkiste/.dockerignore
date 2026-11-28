@@ -1,0 +1,11 @@
+node_modules
+dist
+coverage
+test-results
+qa-pruefbilder
+**/*.test.ts
+**/*.test.tsx
+tests
+.env
+.env.*
+*.log

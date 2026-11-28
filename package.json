@@ -1,0 +1,15 @@
+{
+  "name": "hoerspielkiste-repo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Weiterleitung: Das Node-Projekt liegt im HA-App-Ordner hoerspielkiste/ (Build-Kontext des Supervisors).",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "postinstall": "npm ci --prefix hoerspielkiste",
+    "typecheck": "npm run --prefix hoerspielkiste typecheck",
+    "test": "npm run --prefix hoerspielkiste test",
+    "build": "npm run --prefix hoerspielkiste build"
+  }
+}
