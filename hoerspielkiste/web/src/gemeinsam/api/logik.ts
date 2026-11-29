@@ -93,8 +93,15 @@ export function erstelleApi(holen: typeof fetch): ApiAufruf {
       url = baueUrl(name, aufruf.kind, aufruf.anfrage as Record<string, string> | undefined);
     } else {
       url = baueUrl(name, aufruf.kind);
-      headers["Content-Type"] = "application/json";
-      init.body = JSON.stringify(aufruf.anfrage ?? {});
+      const roh = aufruf.anfrage as unknown;
+      if (istObjekt(roh) && roh.daten instanceof Blob) {
+        // Binärkörper (Foto-Upload): Bilddaten direkt, Typ aus dem Blob.
+        headers["Content-Type"] = roh.daten.type || "application/octet-stream";
+        init.body = roh.daten;
+      } else {
+        headers["Content-Type"] = "application/json";
+        init.body = JSON.stringify(aufruf.anfrage ?? {});
+      }
     }
     let antwort: Response;
     try {

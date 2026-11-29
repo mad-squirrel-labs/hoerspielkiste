@@ -21,12 +21,12 @@ describe("API-Vertrag", () => {
   });
 
   it("Elternfunktionen sind geschützt", () => {
-    for (const name of ["elternStatus", "abgleich", "notStopp", "diagnose"] as const) {
+    for (const name of ["elternStatus", "abgleich", "notStopp", "diagnose", "fotoHochladen", "fotoLoeschen"] as const) {
       expect(ENDPUNKTE[name].geschuetzt).toBe(true);
     }
   });
 
-  it("öffentliches Kind hat nur id, name und farbe", () => {
-    expectTypeOf<keyof OeffentlichesKind>().toEqualTypeOf<"id" | "name" | "farbe">();
+  it("öffentliches Kind hat nur id, name, farbe und die Foto-URL (keine Tokens, Player oder Instanzen)", () => {
+    expectTypeOf<keyof OeffentlichesKind>().toEqualTypeOf<"id" | "name" | "farbe" | "fotoUrl">();
   });
 });

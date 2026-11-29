@@ -64,6 +64,13 @@ Anmeldung vom Kinder-Tablet aus erreichbar.
 Token eines Music-Assistant-Administrators. Wird ausschließlich für den Favoriten-Abgleich verwendet.
 Leer lassen, wenn der Abgleich nicht aus der App heraus ausgelöst werden soll.
 
+## Fotos der Kinder
+
+Im Elternbereich unter **„Fotos der Kinder“** kann für jedes Kind ein Foto gewählt, ersetzt oder entfernt werden.
+Die Oberfläche verkleinert das Foto vorher auf höchstens 800 px. Gespeichert wird es nur auf dem Pi im Datenordner
+der App (`/data/fotos`); es ist damit in der Datensicherung von Home Assistant enthalten und verlässt das
+Heimnetz nicht. Angenommen werden JPEG, PNG und WebP bis 2 MB.
+
 ## Fehler beim Start
 
 Sind Optionen ungültig, beendet sich die App. Im Reiter **Protokoll** steht dann z. B.:

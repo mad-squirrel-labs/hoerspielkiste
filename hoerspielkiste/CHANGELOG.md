@@ -2,6 +2,16 @@
 
 Alle Änderungen der HA-App „Hörspielkiste“. Versionierung nach [SemVer](https://semver.org/lang/de/).
 
+## 0.4.0
+
+- Neu: Fotos der Kinder. Im Elternbereich unter „Fotos der Kinder“ je Kind ein Foto wählen, ersetzen oder
+  entfernen. Die Oberfläche verkleinert es vorher auf höchstens 800 px; gespeichert wird es nur auf dem Pi
+  (`/data/fotos`, in der Home-Assistant-Datensicherung enthalten). Das Foto erscheint auf dem Startbildschirm
+  und oben im Bereich des Kindes. Der Server nimmt nur JPEG, PNG und WebP bis 2 MB an (Typ an den Bytes geprüft).
+- Neu: Gestaltung wie im Familienplaner – helle Fläche, weiße Karten mit weichem Schatten, Blau als Akzent,
+  Kinderfarbe als Streifen auf der Startkachel. Nur noch helles Erscheinungsbild.
+- Geändert: Cover in den Rastern höchstens drei nebeneinander (ab 700 px Breite), dadurch deutlich größer.
+
 ## 0.3.2
 
 - Behoben: Cover wurden nicht angezeigt. MA 2.10 liefert Bilder nur noch unter `/imageproxy/<proxy_id>`;

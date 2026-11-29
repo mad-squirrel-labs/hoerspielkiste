@@ -63,10 +63,12 @@ describe("Zentrale CSS-Regeln", () => {
     expect(css).toMatch(/\.pin__taste\s*\{[^}]*72px/);
   });
 
-  it("enthält keine Verläufe, keine externen Ressourcen und respektiert Farbschema und Bewegung", () => {
+  it("enthält keine Verläufe, keine externen Ressourcen, ist bewusst hell (wie der Familienplaner) und respektiert Bewegung", () => {
     expect(css).not.toMatch(/gradient/i);
     expect(css).not.toMatch(/@import|url\(\s*["']?(https?:)?\/\//i);
-    expect(css).toMatch(/@media \(prefers-color-scheme: dark\)/);
+    // Entscheidung des Inhabers (0.4.0): Gestaltung wie im Familienplaner, nur helles Erscheinungsbild.
+    expect(css).toMatch(/color-scheme: light;/);
+    expect(css).not.toMatch(/@media \(prefers-color-scheme: dark\)/);
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)/);
     expect(css).not.toMatch(/@font-face/);
   });

@@ -1,4 +1,5 @@
-/* Hörspielkiste – „ruhige Hörinsel“. Systemschriften, keine externen Ressourcen, keine Verläufe. */
+/* Hörspielkiste – Gestaltung angelehnt an den Familienplaner: helle Fläche, weiße Karten mit weichem
+   Schatten, Blau als Akzent. Systemschriften, keine externen Ressourcen, keine Verläufe. */
 
 :root {
   /* Zentrale Tokens */
@@ -16,62 +17,43 @@
   --hoehe-jetztlaeuft: 112px;
   --seitenrand: 24px;
 
-  /* Farben hell */
-  --papier: #f7f4ee;
+  /* Farben (Familienplaner-Palette, nur hell) */
+  --papier: #f4f7fc;
   --oberflaeche: #ffffff;
-  --oberflaeche-erhoben: #eef1f5;
-  --tinte: #172033;
-  --text-sekundaer: #46536a;
-  --kontur: #c7cfda;
-  --primaer: #204b78;
-  --primaer-aktiv: #163b63;
+  --oberflaeche-erhoben: #eef3ff;
+  --tinte: #152238;
+  --text-sekundaer: #5a6780;
+  --kontur: #d5dde8;
+  --primaer: #2f6fe8;
+  --primaer-aktiv: #2059c8;
+  --primaer-hell: #dce8ff;
   --auf-primaer: #ffffff;
-  --fokusfarbe: #007c83;
+  --fokusfarbe: #174ea6;
   --fokus-hintergrund: #ffffff;
   --erfolg: #176b4d;
   --warnung: #8a4b00;
   --warnflaeche: #fff1cf;
   --warntext: #5c3200;
-  --gefahr: #a12622;
-  --fehlerflaeche: #fde9e7;
+  --gefahr: #b42318;
+  --fehlerflaeche: #fee4e2;
   --fehlertext: #7a1c19;
   --deaktiviert: #68758a;
-  --kreide: #e9eef5;
+  --kreide: #e5eaf2;
+  --schatten: 0 8px 24px rgba(20, 33, 61, 0.08);
+  --schatten-stark: 0 12px 28px rgba(20, 33, 61, 0.14);
+  --radius-karte: 28px;
 
   --hintergrund: var(--papier);
   --text: var(--tinte);
   --fokus: 0 0 0 3px var(--fokusfarbe), 0 0 0 6px var(--fokus-hintergrund);
 
-  color-scheme: light dark;
+  color-scheme: light;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 18px;
   line-height: 1.45;
   color: var(--text);
   background: var(--hintergrund);
   -webkit-text-size-adjust: 100%;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --hintergrund: #101722;
-    --oberflaeche: #1b2636;
-    --oberflaeche-erhoben: #263449;
-    --text: #f5f7fa;
-    --text-sekundaer: #c4cedc;
-    --kontur: #607087;
-    --primaer: #7db4ea;
-    --primaer-aktiv: #a3cbf2;
-    --auf-primaer: #101722;
-    --fokusfarbe: #7de3e5;
-    --fokus-hintergrund: #101722;
-    --erfolg: #7fd8b0;
-    --warnflaeche: #47340d;
-    --warntext: #ffe7a8;
-    --gefahr: #ff8a80;
-    --fehlerflaeche: #4a2020;
-    --fehlertext: #ffdad6;
-    --deaktiviert: #9eabc0;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -535,18 +517,14 @@ h1:focus {
   gap: var(--abstand-3);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 700px) {
   .raster {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 20px;
+    gap: var(--abstand-4);
   }
 }
 
-@media (min-width: 1180px) {
-  .raster {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
+
 
 .streifen {
   display: flex;
@@ -1243,4 +1221,227 @@ h1:focus {
   flex-wrap: wrap;
   gap: var(--abstand-2);
   justify-content: flex-end;
+}
+
+
+/* ---------- Gestaltung wie im Familienplaner ---------- */
+
+body {
+  background: var(--papier);
+}
+
+/* Weiße Karten mit weichem Schatten statt Rahmen. */
+.eltern__sektion,
+.pin-karte,
+.dialog,
+.leiste {
+  background: var(--oberflaeche);
+  border: 0;
+  border-radius: var(--radius-karte);
+  box-shadow: var(--schatten);
+}
+
+.leiste {
+  border-radius: var(--radius-karte) var(--radius-karte) 0 0;
+  box-shadow: var(--schatten-stark);
+}
+
+.eltern__sektion--gefahr {
+  box-shadow: var(--schatten), inset 0 0 0 2px var(--fehlerflaeche);
+}
+
+.symbolknopf {
+  border: 0;
+  border-radius: 16px;
+  background: var(--oberflaeche);
+  box-shadow: var(--schatten);
+}
+
+.symbolknopf:hover:not(:disabled) {
+  background: var(--oberflaeche);
+  box-shadow: var(--schatten-stark);
+}
+
+.symbolknopf--primaer,
+.symbolknopf--aktiv {
+  background: var(--primaer);
+  color: var(--auf-primaer);
+}
+
+.symbolknopf--primaer:hover:not(:disabled) {
+  background: var(--primaer-aktiv);
+}
+
+.knopf {
+  border-radius: 18px;
+}
+
+.knopf--sekundaer {
+  background: var(--oberflaeche);
+  box-shadow: var(--schatten);
+  border-color: transparent;
+}
+
+/* Startbildschirm: weiße Kachel, Kinderfarbe als breiter Streifen oben und Rahmen ums Foto. */
+.kachel {
+  background: var(--oberflaeche);
+  color: var(--text);
+  border: 0;
+  border-radius: var(--radius-karte);
+  box-shadow: var(--schatten);
+}
+
+/* Gerader Farbstreifen oben; die Ecken schneidet overflow: hidden der Kachel ab. */
+.kachel::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 14px;
+  background: var(--kachel-farbe);
+  pointer-events: none;
+}
+
+.kachel__cover {
+  width: 200px;
+  height: 200px;
+  flex: none;
+}
+
+.kachel--auflage::before {
+  display: none;
+}
+
+.kachel__oeffnen:focus-visible {
+  box-shadow: inset 0 0 0 4px var(--fokusfarbe);
+}
+
+.kachel__initiale {
+  width: 168px;
+  height: 168px;
+  border: 0;
+  background: var(--kachel-farbe);
+  color: var(--kachel-text);
+  font-size: 72px;
+}
+
+.kachel__foto {
+  display: block;
+  width: 168px;
+  height: 168px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 6px var(--oberflaeche), 0 0 0 12px var(--kachel-farbe);
+  margin-top: var(--abstand-2);
+}
+
+.kachel__name {
+  font-size: 34px;
+}
+
+.kachel__play {
+  border: 0;
+  background: var(--kachel-farbe);
+  color: var(--kachel-text);
+  box-shadow: var(--schatten);
+}
+
+.kachel__play:hover:not(:disabled) {
+  background: var(--kachel-farbe);
+  box-shadow: var(--schatten-stark);
+}
+
+/* Kopfzeile im Kinderbereich: rundes Foto vor dem Namen. */
+.kopf__foto {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: none;
+  box-shadow: var(--schatten);
+}
+
+/* Cover: groß, abgerundet, weich schattiert. */
+.cover {
+  border-radius: 24px;
+  box-shadow: var(--schatten);
+}
+
+.karte__titel {
+  font-size: 20px;
+}
+
+/* Fotos im Elternbereich */
+.eltern__erklaerung {
+  color: var(--text-sekundaer);
+  margin-bottom: var(--abstand-3);
+}
+
+.fotoliste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--abstand-3);
+}
+
+.fotoliste__eintrag {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--abstand-3);
+}
+
+.fotoliste__bild {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: none;
+  box-shadow: var(--schatten);
+}
+
+.fotoliste__bild--leer {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--oberflaeche-erhoben);
+  color: var(--text-sekundaer);
+  font-size: 30px;
+  font-weight: 750;
+}
+
+.fotoliste__name {
+  flex: 1 1 8em;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.knopf--deaktiviert {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* Visuell versteckt, für Tastatur und Vorlesen erreichbar (Datei-Eingabe im Label). */
+.unsichtbar {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+label.knopf:focus-within {
+  box-shadow: var(--fokus);
+}
+
+/* Überschriften bekommen beim Seitenwechsel den Fokus (für Vorlesen); ohne Rahmen, sie sind nicht bedienbar. */
+h1[tabindex="-1"]:focus {
+  outline: none;
+  box-shadow: none;
 }

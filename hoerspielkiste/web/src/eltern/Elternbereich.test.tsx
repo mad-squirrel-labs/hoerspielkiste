@@ -145,7 +145,7 @@ describe("Elternbereich ohne gesetzte PIN", () => {
     expect(screen.getByText("Bitte PIN setzen")).toBeInTheDocument();
     expect(screen.queryByText("Bitte gib die PIN ein.")).not.toBeInTheDocument();
     const h2 = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
-    expect(h2).toEqual(["Status", "Diagnose", "Gerätestart", "Favoriten", "Not-Stopp", "Hinweise"]);
+    expect(h2).toEqual(["Status", "Diagnose", "Gerätestart", "Fotos der Kinder", "Favoriten", "Not-Stopp", "Hinweise"]);
     expect(screen.getByRole("button", { name: `Beide Lautsprecher stoppen` })).toBeInTheDocument();
     await diagnoseStarten();
     expect(aufrufe(holen, "GET", "/api/eltern/diagnose")).toHaveLength(1);
@@ -157,10 +157,31 @@ describe("Elternbereich mit gültiger Sitzung", () => {
     rendereApp(routen(), { hash: HASH });
     await screen.findByText("2.5.0");
     const h2 = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
-    expect(h2).toEqual(["Status", "Diagnose", "Gerätestart", "Favoriten", "Not-Stopp", "Hinweise"]);
+    expect(h2).toEqual(["Status", "Diagnose", "Gerätestart", "Fotos der Kinder", "Favoriten", "Not-Stopp", "Hinweise"]);
     expect(screen.getByText("Lautsprecher Kind 2").nextSibling).toHaveTextContent("Nicht erreichbar");
     expect(screen.getByText("2.5.0")).toBeInTheDocument();
     expect(screen.queryByText("Bitte gib die PIN ein.")).not.toBeInTheDocument();
+  });
+
+  it("Foto hochladen: sendet die Bilddaten als Körper und zeigt das neue Foto, Entfernen setzt zurück", async () => {
+    const r = [
+      { methode: "POST" as const, pfad: "/api/eltern/foto/1", antwort: { kind: 1, fotoUrl: "/api/kinder/1/foto?v=9" } },
+      { methode: "POST" as const, pfad: "/api/eltern/foto/1/loeschen", antwort: { kind: 1 } },
+      ...routen(),
+    ];
+    const { holen } = rendereApp(r, { hash: HASH });
+    const eingabe = await screen.findByLabelText("Foto wählen für Kind 1");
+    const datei = new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0])], "foto.jpg", { type: "image/jpeg" });
+    await userEvent.upload(eingabe, datei);
+    expect(await screen.findByRole("img", { name: /^Foto von Kind 1$/ })).toHaveAttribute("src", "/api/kinder/1/foto?v=9");
+    expect(screen.getByText("Foto gespeichert.")).toBeInTheDocument();
+    const aufruf = holen.mock.calls.find(([u, i]) => String(u) === "/api/eltern/foto/1" && i?.method === "POST");
+    expect(aufruf?.[1]?.body).toBeInstanceOf(Blob);
+    expect((aufruf?.[1]?.headers as Record<string, string>)["Content-Type"]).toBe("image/jpeg");
+
+    await userEvent.click(screen.getByRole("button", { name: /^Foto entfernen$/ }));
+    expect(await screen.findByText("Foto entfernt.")).toBeInTheDocument();
+    expect(screen.queryByRole("img", { name: /^Foto von Kind 1$/ })).not.toBeInTheDocument();
   });
 
   it("Abgleich nicht verfügbar: kein Knopf, stattdessen Grund", async () => {

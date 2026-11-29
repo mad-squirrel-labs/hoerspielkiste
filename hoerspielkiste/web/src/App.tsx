@@ -49,7 +49,18 @@ function Ansicht({ route }: { route: Route }) {
   return <Kinderbereich kind={kind} ansicht={route.ansicht} />;
 }
 
-function AppGeladen({ konfiguration, api, EventQuelle, speicher }: { konfiguration: KonfigurationAntwort; api: AppKontextWert["api"]; EventQuelle: EventQuelleKlasse | undefined; speicher: Storage | null }) {
+function AppGeladen({ konfiguration: geladen, api, EventQuelle, speicher }: { konfiguration: KonfigurationAntwort; api: AppKontextWert["api"]; EventQuelle: EventQuelleKlasse | undefined; speicher: Storage | null }) {
+  const [konfiguration, setKonfiguration] = useState(geladen);
+  const setzeFoto = useCallback((kind: number, fotoUrl: string | undefined) => {
+    setKonfiguration((k) => ({
+      ...k,
+      kinder: k.kinder.map((x) => {
+        if (x.id !== kind) return x;
+        const { fotoUrl: _alt, ...rest } = x;
+        return fotoUrl ? { ...rest, fotoUrl } : rest;
+      }),
+    }));
+  }, []);
   const ids = useMemo(() => konfiguration.kinder.map((k) => k.id), [konfiguration]);
   const [route, setRoute] = useState<Route>(() => ermittleStartRoute(konfiguration, speicher));
   const live = useLive(api, ids, EventQuelle);
@@ -75,7 +86,7 @@ function AppGeladen({ konfiguration, api, EventQuelle, speicher }: { konfigurati
     setRoute(r);
   }, []);
 
-  const wert: AppKontextWert = { api, konfiguration, live, navigiere, speicher };
+  const wert: AppKontextWert = { api, konfiguration, live, navigiere, speicher, setzeFoto };
   return (
     <AppKontext.Provider value={wert}>
       <Ansicht key={routeZuHash(route)} route={route} />

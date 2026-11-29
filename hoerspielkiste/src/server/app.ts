@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { serveStatic } from "@hono/node-server/serve-static";
-import type { FehlerAntwort, HealthAntwort, KinderAntwort, KonfigurationAntwort } from "../shared/api-typen.ts";
+import type { FehlerAntwort, HealthAntwort, KinderAntwort, KonfigurationAntwort, OeffentlichesKind } from "../shared/api-typen.ts";
 import { ENDPUNKTE } from "../shared/api-typen.ts";
 import { registriereElternRouten } from "./api/eltern-routen.ts";
 import { heimnetzMiddleware, socketAbsender, type AbsenderErmittler } from "./api/heimnetz.ts";
@@ -13,6 +13,8 @@ import { registriereKinderRouten } from "./api/kinder-routen.ts";
 import { LiveHub } from "./api/live.ts";
 import { maHttpBasis } from "./api/medien.ts";
 import { oeffentlicheKinder, type Konfiguration } from "./konfiguration.ts";
+import { FotoSpeicher, fotoVerzeichnis, MAX_FOTO_BYTES } from "./fotos.ts";
+import { fotoUrlFuer, kindAusPfad } from "./api/foto-routen.ts";
 import type { AdminClient } from "./ma/admin-client.ts";
 import { erzeugeMaClients, geheimnisseAus } from "./ma/fabrik.ts";
 import { erzeugeMaskierer, maskierenderLogger, maskiereStrings, type Logger, type Maskierer } from "./maskierung.ts";
@@ -39,6 +41,8 @@ export interface AppOptionen {
   absender?: AbsenderErmittler;
   /** fetch für den Bildproxy (Tests). */
   holen?: typeof fetch;
+  /** Ablage der Kinderfotos (Standard: HOERSPIELKISTE_DATEN bzw. /data, Unterordner fotos). */
+  fotoVerzeichnis?: string;
 }
 
 /**
@@ -49,6 +53,9 @@ export const FAVORITEN_SCHREIBEN_VERIFIZIERT = false;
 
 /** Höchstgröße eines Anfragekörpers unter /api. */
 export const MAX_KOERPER_BYTES = 16 * 1024;
+
+/** Foto-Upload im Elternbereich: einziger Pfad mit größerem Körper. */
+const FOTO_UPLOAD_PFAD = /^\/api\/eltern\/foto\/\d+$/;
 
 function fehler(code: FehlerAntwort["fehler"]["code"], nachricht: string): FehlerAntwort {
   return { fehler: { code, nachricht } };
@@ -67,13 +74,15 @@ export function erstelleApp(optionen: AppOptionen): Hono {
   // Heimnetz-Prüfung für ALLE /api-Routen (nur Socket-Adresse, X-Forwarded-For wird ignoriert).
   app.use("/api", heimnetzMiddleware(absender));
   app.use("/api/*", heimnetzMiddleware(absender));
-  app.use(
-    "/api/*",
-    bodyLimit({
-      maxSize: MAX_KOERPER_BYTES,
-      onError: (c) => c.json(fehler("UNGUELTIGE_ANFRAGE", "Die Anfrage ist zu groß."), 400),
-    }),
-  );
+  const kleinerKoerper = bodyLimit({
+    maxSize: MAX_KOERPER_BYTES,
+    onError: (c) => c.json(fehler("UNGUELTIGE_ANFRAGE", "Die Anfrage ist zu groß."), 400),
+  });
+  const fotoKoerper = bodyLimit({
+    maxSize: MAX_FOTO_BYTES,
+    onError: (c) => c.json(fehler("UNGUELTIGE_ANFRAGE", "Das Foto ist zu groß (höchstens 2 MB)."), 400),
+  });
+  app.use("/api/*", (c, next) => (FOTO_UPLOAD_PFAD.test(c.req.path) ? fotoKoerper(c, next) : kleinerKoerper(c, next)));
 
   // Erfolgreiche JSON-Antworten unter /api/ werden vor dem Versand maskiert (Status 2xx, application/json).
   app.use("/api/*", async (c, next) => {
@@ -103,7 +112,8 @@ export function erstelleApp(optionen: AppOptionen): Hono {
 
   if (konfiguration) {
     const ma = optionen.ma ?? erzeugeMaClients(konfiguration, { logger });
-    registriereKonfiguration(app, konfiguration, ma, { jetzt, logger, maskierer, absender, version, holen: optionen.holen ?? fetch });
+    const fotos = new FotoSpeicher(optionen.fotoVerzeichnis ?? fotoVerzeichnis());
+    registriereKonfiguration(app, konfiguration, ma, { jetzt, logger, maskierer, absender, version, holen: optionen.holen ?? fetch, fotos });
   }
 
   // Alles Unbekannte unter /api: JSON-404, nie index.html.
@@ -137,6 +147,17 @@ interface Laufzeit {
   absender: AbsenderErmittler;
   version: string;
   holen: typeof fetch;
+  fotos: FotoSpeicher;
+}
+
+/** Öffentliche Kinderliste inkl. Foto-URL (mit Version gegen veraltete Browser-Caches). */
+async function kinderMitFoto(konfiguration: Konfiguration, fotos: FotoSpeicher): Promise<OeffentlichesKind[]> {
+  return Promise.all(
+    oeffentlicheKinder(konfiguration).map(async (k) => {
+      const v = await fotos.version(k.id);
+      return v === undefined ? k : { ...k, fotoUrl: fotoUrlFuer(k.id, v) };
+    }),
+  );
 }
 
 function registriereKonfiguration(app: Hono, konfiguration: Konfiguration, ma: MaZugang, l: Laufzeit): void {
@@ -155,10 +176,10 @@ function registriereKonfiguration(app: Hono, konfiguration: Konfiguration, ma: M
   });
   const hub = new LiveHub(dienste, { logger: l.logger, maskierer: l.maskierer, jetzt: l.jetzt });
 
-  app.get(ENDPUNKTE.konfiguration.pfad, (c) => {
+  app.get(ENDPUNKTE.konfiguration.pfad, async (c) => {
     const abgleichVerfuegbar = ma.admin.konfiguriert;
     const antwort: KonfigurationAntwort = {
-      kinder: oeffentlicheKinder(konfiguration),
+      kinder: await kinderMitFoto(konfiguration, l.fotos),
       maxLautstaerke: konfiguration.maxLautstaerke,
       favoritenSchreibenVerfuegbar: FAVORITEN_SCHREIBEN_VERIFIZIERT,
       abgleichVerfuegbar,
@@ -167,9 +188,19 @@ function registriereKonfiguration(app: Hono, konfiguration: Konfiguration, ma: M
     return c.json(antwort);
   });
 
-  app.get(ENDPUNKTE.kinder.pfad, (c) => {
-    const antwort: KinderAntwort = { kinder: oeffentlicheKinder(konfiguration) };
+  app.get(ENDPUNKTE.kinder.pfad, async (c) => {
+    const antwort: KinderAntwort = { kinder: await kinderMitFoto(konfiguration, l.fotos) };
     return c.json(antwort);
+  });
+
+  app.get(ENDPUNKTE.foto.pfad, async (c) => {
+    const kind = kindAusPfad(c.req.param("kind"), konfiguration.kinder.length);
+    const foto = kind === undefined ? undefined : await l.fotos.lese(kind);
+    if (!foto) return c.json(fehler("NICHT_GEFUNDEN", "Für dieses Kind gibt es kein Foto."), 404);
+    return new Response(foto.daten, {
+      status: 200,
+      headers: { "Content-Type": foto.typ, "Cache-Control": "private, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff" },
+    });
   });
 
   registriereKinderRouten(app, {
@@ -193,5 +224,7 @@ function registriereKonfiguration(app: Hono, konfiguration: Konfiguration, ma: M
     jetzt: l.jetzt,
     absender: l.absender,
     favoritenSchreibenVerfuegbar: FAVORITEN_SCHREIBEN_VERIFIZIERT,
+    fotos: l.fotos,
+    anzahlKinder: konfiguration.kinder.length,
   });
 }

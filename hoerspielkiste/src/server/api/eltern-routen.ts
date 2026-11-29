@@ -6,6 +6,8 @@
  * (Origin/Sec-Fetch-Site), damit fremde Webseiten im Heimnetz-Browser keinen Not-Stopp o. Ä. auslösen können.
  * Fehlerantworten enthalten hier das (maskierte) technische Detail.
  */
+import type { FotoSpeicher } from "../fotos.ts";
+import { fotoHochladen, fotoLoeschen } from "./foto-routen.ts";
 import type { Context, Hono } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import type {
@@ -37,6 +39,9 @@ export interface ElternRoutenOptionen {
   jetzt: () => number;
   absender: AbsenderErmittler;
   favoritenSchreibenVerfuegbar: boolean;
+  /** Ablage der Kinderfotos und Zahl der Kinder (für die Foto-Routen). */
+  fotos: FotoSpeicher;
+  anzahlKinder: number;
 }
 
 export const PIN_SETZEN_HINWEIS =
@@ -260,6 +265,24 @@ export function registriereElternRouten(app: Hono, o: ElternRoutenOptionen): Elt
         }),
       );
       const antwort: NotStoppAntwort = { ergebnisse };
+      return c.json(antwort);
+    }),
+  );
+
+  app.post(
+    ENDPUNKTE.fotoHochladen.pfad,
+    geschuetzt("funktion", async (c) => {
+      const antwort = await fotoHochladen(c, o.fotos, o.anzahlKinder);
+      logger.info(`[Eltern] Foto für Kind ${antwort.kind + 1} gespeichert.`);
+      return c.json(antwort);
+    }),
+  );
+
+  app.post(
+    ENDPUNKTE.fotoLoeschen.pfad,
+    geschuetzt("funktion", async (c) => {
+      const antwort = await fotoLoeschen(c, o.fotos, o.anzahlKinder);
+      logger.info(`[Eltern] Foto für Kind ${antwort.kind + 1} entfernt.`);
       return c.json(antwort);
     }),
   );
