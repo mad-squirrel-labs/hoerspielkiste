@@ -2,6 +2,23 @@
 
 Alle Änderungen der HA-App „Hörspielkiste“. Versionierung nach [SemVer](https://semver.org/lang/de/).
 
+## 0.5.0
+
+- Geändert: Die Gestaltung folgt jetzt dem Familienplaner.
+  - Große, fette Seitenüberschrift links mit grauer Unterzeile: „Wer möchte hören?“, „Meine Hörspiele“
+    bzw. der Name des Kindes in der Folgenliste.
+  - Zurück, Suchen und Elternbereich stehen in einer eigenen Zeile darüber. So bricht der Name auf dem Handy
+    nicht mehr um.
+  - Abschnittstitel sind größer, und „Zuletzt gehört“ zeigt größere Cover.
+  - Die Kinderkarten sind ruhiger: weiße Karte ohne Farbstreifen. Die Kinderfarbe erscheint als Ring ums Foto.
+  - Der Sortierschalter hat weiße Knöpfe mit Schatten.
+- Geändert: Das bisherige Logo (Kiste mit Schallwellen) ist entfernt. Das neue Symbol ist ein weißer Kopfhörer
+  auf blauem Grund, für Browser, Startbildschirm und Home Assistant.
+- Neu: eigene Android-App (`android/`, im Repo-Wurzelverzeichnis) für das Tablet.
+  - Sie zeigt die Hörspielkiste im Vollbild ohne Adressleiste.
+  - Beim ersten Start fragt sie nach der Adresse im Heimnetz.
+  - Gebaut wird sie per GitHub Actions; die Anleitung steht in der README.
+
 ## 0.4.2
 
 - Verbessert: Play/Pause nach einer längeren Pause. Music Assistant stoppt einen Lautsprecher, der länger als

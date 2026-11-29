@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { DiagnoseAntwort, ElternStatusAntwort, KindId, NotStoppAntwort } from "../../../src/shared/api-typen";
 import { alsApiFehler, technischerText, type ApiFehler } from "../gemeinsam/api/logik";
 import { useDaten, type DatenZustand } from "../gemeinsam/api/useDaten";
-import { AnsichtsTitel, HinweisFlaeche, SymbolKnopf, ZustandsFlaeche } from "../gemeinsam/komponenten";
+import { HinweisFlaeche, SymbolKnopf, ZustandsFlaeche } from "../gemeinsam/komponenten";
+import { Seitenkopf } from "../gemeinsam/Seitenkopf";
 import { useApp } from "../gemeinsam/kontext";
 import { leseGeraetestart, schreibeGeraetestart } from "../start/logik";
 import { BestaetigungsDialog } from "./BestaetigungsDialog";
@@ -482,10 +483,11 @@ export function Elternbereich() {
 
   return (
     <div className="seite seite--eltern">
-      <header className="kopf">
-        <SymbolKnopf symbol="zurueck" label="Zum Startbildschirm" onClick={verlassen} />
-        <AnsichtsTitel>Elternbereich</AnsichtsTitel>
-      </header>
+      <Seitenkopf
+        titel="Elternbereich"
+        untertitel="Einstellungen und Hilfe"
+        zurueck={<SymbolKnopf symbol="zurueck" label="Zum Startbildschirm" onClick={verlassen} />}
+      />
       <main>
         {sitzung.art === "laden" && <ZustandsFlaeche art="laden" />}
         {sitzung.art === "fehler" && <ZustandsFlaeche art="fehler" onWiederholen={() => setRunde((r) => r + 1)} />}

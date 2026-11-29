@@ -1,0 +1,39 @@
+# Einmalig von Hand starten: erzeugt den Signierschlüssel der Android-App.
+# Voraussetzung: Repository-Secret ANDROID_KEY_PASSWORD (selbst ausgedachtes, langes Passwort).
+# Der Schlüssel wird mit diesem Passwort verschlüsselt als android/keystore.enc ins Repo gelegt.
+name: Android – Signierschlüssel erzeugen
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  schluessel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Voraussetzungen prüfen
+        env:
+          PW: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$PW" ]; then echo "::error::Secret ANDROID_KEY_PASSWORD fehlt (Settings → Secrets and variables → Actions)"; exit 1; fi
+          if [ ${#PW} -lt 12 ]; then echo "::error::ANDROID_KEY_PASSWORD muss mindestens 12 Zeichen haben"; exit 1; fi
+          if [ -f android/keystore.enc ]; then echo "::error::Es gibt bereits einen Schlüssel (android/keystore.enc). Ein neuer Schlüssel würde Updates der installierten App verhindern – bewusst löschen, falls gewollt."; exit 1; fi
+      - name: Schlüssel erzeugen und verschlüsseln
+        env:
+          PW: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          keytool -genkeypair -keystore "$RUNNER_TEMP/k.jks" -storetype JKS -alias hoerspielkiste \
+            -keyalg RSA -keysize 2048 -validity 10000 -storepass "$PW" -keypass "$PW" \
+            -dname "CN=Hoerspielkiste, O=Familie"
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in "$RUNNER_TEMP/k.jks" -out android/keystore.enc -pass env:PW
+          rm -f "$RUNNER_TEMP/k.jks"
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add android/keystore.enc
+          git commit -m "Android: Signierschlüssel (verschlüsselt)"
+          git push

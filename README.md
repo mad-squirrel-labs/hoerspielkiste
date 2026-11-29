@@ -165,17 +165,39 @@ Ist das Datum nicht ermittelbar, erscheint kein Hinweis – dann Erinnerung im K
 4. Elternbereich → **Diagnose**: alle lesenden Prüfungen OK (absichtlich übersprungene Befehle erscheinen derzeit als „Fehler“ mit Grund im Detail, siehe Checkliste Punkt 3).
 5. Den alten Token in Music Assistant widerrufen (UNGEPRÜFT: vermutlich im selben Profilbereich).
 
-## Android-Tablet als Vollbild/Kiosk
+## Android-App
 
-Alle Schritte sind herstellerabhängig und **UNGEPRÜFT**. Beispiel mit Chrome:
+Im Ordner `android/` liegt eine kleine eigene Android-App. Sie zeigt die Hörspielkiste im Vollbild, ohne
+Adressleiste und mit eigenem Symbol. Technisch ist es eine WebView ohne Zusatzbibliotheken.
 
-1. Im Heimnetz-WLAN `http://<PI-IP>:8099/` öffnen.
-2. Menü ⋮ → **Zum Startbildschirm hinzufügen**. Ohne HTTPS entsteht eine einfache Verknüpfung (keine installierbare App), das genügt.
-3. Künftig über das Symbol auf dem Startbildschirm starten; je nach Browser öffnet sich die Seite ohne Adressleiste.
-   Falls nicht: im Browser den Vollbildmodus nutzen.
-4. Bildschirm-Timeout in den Android-Einstellungen (Display) verlängern, damit das Tablet nicht ständig sperrt.
-5. Optional **Bildschirmfixierung** (Android: Übersicht → App-Symbol → Fixieren), damit Kinder die Seite nicht verlassen.
-6. Optional im Elternbereich **Gerätestart → „Dieses Gerät startet mit“** auf Kind 1 oder Kind 2 stellen.
+Warum keine Trusted Web Activity wie beim Familienplaner: Eine TWA braucht eine HTTPS-Adresse im Internet.
+Die Hörspielkiste läuft bewusst nur im Heimnetz unter `http://<PI-IP>:8099`.
+
+- **Erster Start:** Die App fragt einmal nach der Adresse, z. B. `http://<PI-IP>:8099`. Ohne Port wird 8099
+  verwendet. Die Adresse liegt nur auf dem Gerät, nie im Repo.
+- **Nicht erreichbar:** Es erscheint eine Seite mit „Erneut versuchen“ und „Adresse ändern“.
+- **Fremde Links** öffnen im Browser. Die App zeigt nur Seiten der Hörspielkiste.
+- **Fotos** lassen sich im Elternbereich über die normale Dateiauswahl hochladen.
+
+### Bauen (GitHub Actions)
+
+1. **Einmalig:** Unter Settings → Secrets and variables → Actions das Repository-Secret `ANDROID_KEY_PASSWORD`
+   anlegen. Das ist ein selbst ausgedachtes, langes Passwort mit mindestens 12 Zeichen. Danach unter Actions
+   den Workflow **„Android – Signierschlüssel erzeugen“** starten. Er legt `android/keystore.enc` verschlüsselt ab.
+2. Der Workflow **„Android – APK bauen“** läuft bei jeder Änderung unter `android/` auf `main` oder von Hand.
+   Er stellt die signierte APK als Release `android-<Nummer>` bereit.
+3. **Installieren:** Die APK auf dem Tablet herunterladen und installieren. Dafür muss „Installation aus
+   unbekannten Quellen“ für den Browser erlaubt sein. Neue Builds installieren sich als Update.
+
+Pull Requests bauen die App nur unsigniert zur Prüfung.
+
+### Kiosk-Tipps
+
+1. Den Bildschirm-Timeout in den Android-Einstellungen (Display) verlängern.
+2. Optional die **Bildschirmfixierung** nutzen (Übersicht → App-Symbol → Fixieren), damit Kinder die App nicht verlassen.
+3. Optional im Elternbereich unter **Gerätestart → „Dieses Gerät startet mit“** Kind 1 oder Kind 2 einstellen.
+
+Ohne App geht es weiter im Browser: `http://<PI-IP>:8099/` öffnen, dann Menü ⋮ → **Zum Startbildschirm hinzufügen**.
 
 ## Fehlerbehebung
 
