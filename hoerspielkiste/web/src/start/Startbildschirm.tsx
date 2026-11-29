@@ -3,6 +3,7 @@ import type { OeffentlichesKind } from "../../../src/shared/api-typen";
 import { AnsichtsTitel, Cover, SymbolKnopf } from "../gemeinsam/komponenten";
 import { useApp } from "../gemeinsam/kontext";
 import { hatWiedergabe } from "../jetztlaeuft/logik";
+import { usePlayPause } from "../jetztlaeuft/usePlayPause";
 import { Signet } from "./Signet";
 import { initiale, kachelFarben } from "./logik";
 
@@ -18,9 +19,7 @@ function KinderKachel({ kind }: { kind: OeffentlichesKind }) {
   const laeuft = hatWiedergabe(status);
   const spielt = laeuft && status.zustand === "spielt";
 
-  const playPause = () => {
-    api("steuerung", { kind: kind.id, anfrage: { aktion: "play_pause" } }).catch(live.meldeFehler);
-  };
+  const playPause = usePlayPause(kind.id);
 
   return (
     <li className={`kachel${farben.auflage ? " kachel--auflage" : ""}`} style={stil}>
@@ -53,7 +52,8 @@ function KinderKachel({ kind }: { kind: OeffentlichesKind }) {
           symbol={spielt ? "pause" : "play"}
           gefuellt
           label={spielt ? `Wiedergabe pausieren: ${kind.name}` : `Wiedergabe starten: ${kind.name}`}
-          onClick={playPause}
+          laedt={playPause.wartet}
+          onClick={playPause.umschalten}
         />
       )}
     </li>

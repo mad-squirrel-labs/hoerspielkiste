@@ -2,6 +2,14 @@
 
 Alle Änderungen der HA-App „Hörspielkiste“. Versionierung nach [SemVer](https://semver.org/lang/de/).
 
+## 0.4.2
+
+- Verbessert: Play/Pause nach einer längeren Pause. Music Assistant stoppt einen Lautsprecher, der länger als
+  30 Sekunden pausiert ist; Play startet die Folge dann neu an der gemerkten Stelle, was einige Sekunden dauert.
+  Bisher zeigte der Knopf in dieser Zeit nichts an, ein zweiter Druck schaltete wieder auf Pause. Jetzt zeigt der
+  Knopf sofort eine Ladeanzeige und ist gesperrt, bis der Lautsprecher spielt bzw. pausiert (höchstens 15 Sekunden) –
+  auf der Startkachel und in der Jetzt-läuft-Leiste.
+
 ## 0.4.1
 
 - Geändert: Auch die Folgenliste einer Reihe zeigt die Folgen jetzt als große Cover im Raster (zwei Spalten,

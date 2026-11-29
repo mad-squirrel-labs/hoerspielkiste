@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { KindId, SteuerAktion } from "../../../src/shared/api-typen";
 import { Cover, SymbolKnopf, VerbindungsHinweis } from "../gemeinsam/komponenten";
+import { usePlayPause } from "./usePlayPause";
 import { useApp } from "../gemeinsam/kontext";
 import { Symbol } from "../gemeinsam/symbole";
 import { begrenzeLautstaerke, fortschrittAnzeige, hatWiedergabe, kapitelText, LAUTSTAERKE_SCHRITT, wirksamesMaximum } from "./logik";
@@ -74,6 +75,7 @@ export function JetztLaeuftLeiste({ kind }: { kind: KindId }) {
   const fortschritt = laeuft ? fortschrittAnzeige(status) : null;
   const kapitel = laeuft ? kapitelText(status) : null;
 
+  const playPause = usePlayPause(kind);
   const steuern = (aktion: SteuerAktion) => {
     api("steuerung", { kind, anfrage: { aktion } }).catch(live.meldeFehler);
   };
@@ -132,7 +134,8 @@ export function JetztLaeuftLeiste({ kind }: { kind: KindId }) {
             gefuellt
             label={spielt ? "Wiedergabe pausieren" : "Wiedergabe starten"}
             disabled={!laeuft}
-            onClick={() => steuern("play_pause")}
+            laedt={playPause.wartet}
+            onClick={playPause.umschalten}
           />
           <SymbolKnopf symbol="vor" gefuellt label="Nächster Titel" disabled={!laeuft} onClick={() => steuern("weiter")} />
         </div>

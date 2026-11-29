@@ -1524,3 +1524,10 @@ h1[tabindex="-1"]:focus {
   width: 160px;
   height: 160px;
 }
+
+/* Ladeanzeige im Knopf (Play/Pause wartet auf den Lautsprecher). */
+.ladeindikator--knopf {
+  --ladeindikator-farbe: currentColor;
+  width: 26px;
+  height: 26px;
+}

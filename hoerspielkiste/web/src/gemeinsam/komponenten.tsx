@@ -23,6 +23,7 @@ export function SymbolKnopf({
   disabled,
   gefuellt,
   className = "",
+  laedt = false,
 }: {
   symbol: SymbolName;
   label: string;
@@ -30,10 +31,20 @@ export function SymbolKnopf({
   disabled?: boolean;
   gefuellt?: boolean;
   className?: string;
+  /** Befehl unterwegs: Ladeanzeige statt Symbol, Knopf gesperrt. */
+  laedt?: boolean;
 }) {
   return (
-    <button type="button" className={`ziel symbolknopf ${className}`} aria-label={label} title={label} onClick={onClick} disabled={disabled}>
-      <Symbol name={symbol} gefuellt={gefuellt} />
+    <button
+      type="button"
+      className={`ziel symbolknopf ${className}`}
+      aria-label={laedt ? `${label} – einen Moment` : label}
+      aria-busy={laedt || undefined}
+      title={label}
+      onClick={onClick}
+      disabled={disabled || laedt}
+    >
+      {laedt ? <span className="ladeindikator ladeindikator--knopf" aria-hidden="true" /> : <Symbol name={symbol} gefuellt={gefuellt} />}
     </button>
   );
 }
