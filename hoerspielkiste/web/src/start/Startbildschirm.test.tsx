@@ -51,6 +51,21 @@ describe("Startbildschirm", () => {
     expect(container.querySelector("img.kachel__foto")).toBeNull();
   });
 
+  it("Play nach Pause: Knopf zeigt „einen Moment“ und schickt bei schnellem zweiten Druck nichts erneut", async () => {
+    const routen = [
+      ...basisRouten({ status: { 1: testStatus({ zustand: "pausiert" }) } }),
+      { methode: "POST" as const, pfad: "/api/kinder/1/steuerung", antwort: { kind: 1, aktion: "play_pause", ausgefuehrt: true } },
+    ];
+    const { holen } = rendereApp(routen);
+    const knopf = await screen.findByRole("button", { name: `Wiedergabe starten: Kind 1` });
+    await userEvent.click(knopf);
+    const wartend = await screen.findByRole("button", { name: /Wiedergabe starten: Kind 1 – einen Moment/ });
+    expect(wartend).toBeDisabled();
+    expect(wartend).toHaveAttribute("aria-busy", "true");
+    await userEvent.click(wartend);
+    expect(aufrufe(holen, "POST", "/api/kinder/1/steuerung")).toHaveLength(1);
+  });
+
   it("Klick auf die Kachel öffnet den Bereich des Kindes", async () => {
     rendereApp([...basisRouten(), ...bibliothek(2)]);
     await userEvent.click(await screen.findByRole("button", { name: `Bereich öffnen: Kind 2` }));

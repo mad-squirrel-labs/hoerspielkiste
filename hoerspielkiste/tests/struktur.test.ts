@@ -138,7 +138,7 @@ describe("config.yaml (Textabgleich inkl. Einrückung)", () => {
   it("Grunddaten, Port, webui, arch", () => {
     for (const z of [
       "name: Hörspielkiste",
-      'version: "0.4.1"',
+      'version: "0.4.2"',
       "slug: hoerspielkiste",
       "startup: application",
       "boot: auto",
