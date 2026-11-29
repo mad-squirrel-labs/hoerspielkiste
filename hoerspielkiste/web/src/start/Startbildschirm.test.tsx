@@ -106,7 +106,8 @@ describe("Gerätestart", () => {
   it("unbekannter Wert führt zum Startbildschirm", async () => {
     rendereApp(basisRouten(), { speicher: testSpeicher({ [GERAETESTART_SCHLUESSEL]: "9" }) });
     expect(await screen.findByRole("button", { name: `Bereich öffnen: Kind 1` })).toBeInTheDocument();
-    expect(window.location.hash).toBe("#/start");
+    // Der Hash wird im ersten Effekt angeglichen – auf langsamen CI-Rechnern ggf. nach dem ersten Render.
+    await waitFor(() => expect(window.location.hash).toBe("#/start"));
   });
 
   it("Änderung im Elternbereich schreibt localStorage und greift beim nächsten Start", async () => {
