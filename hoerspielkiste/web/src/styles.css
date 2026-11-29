@@ -155,29 +155,68 @@ h1:focus {
   padding-bottom: calc(var(--hoehe-jetztlaeuft) + env(safe-area-inset-bottom) + 16px + 56px);
 }
 
+/* Seitenkopf wie im Familienplaner: große, fette Überschrift links, Unterzeile grau, Aktionen rechts. */
 .kopf {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--abstand-3);
+  padding: calc(var(--abstand-4) + env(safe-area-inset-top)) 0 var(--abstand-4);
+}
+
+.kopf--mit-leiste {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--abstand-4);
+}
+
+.kopf__leiste,
+.kopf__aktionen {
   display: flex;
   align-items: center;
   gap: var(--abstand-2);
-  min-height: 88px;
-  padding: var(--abstand-2) 0;
+}
+
+.kopf__aktionen {
+  flex: none;
 }
 
 .kopf__luecke {
   flex: 1;
 }
 
-.signet {
-  display: block;
-  width: 48px;
-  height: 48px;
-  flex: none;
+.kopf__titelzeile {
+  display: flex;
+  align-items: center;
+  gap: var(--abstand-3);
+  min-width: 0;
 }
 
-.wortmarke {
-  font-size: 24px;
-  line-height: 1.15;
-  font-weight: 750;
+.kopf__text {
+  min-width: 0;
+}
+
+.kopf__titel {
+  font-size: 36px;
+  line-height: 1.12;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.kopf__untertitel {
+  margin-top: 4px;
+  font-size: 18px;
+  line-height: 1.35;
+  font-weight: 500;
+  color: var(--text-sekundaer);
+}
+
+@media (min-width: 700px) {
+  .kopf__titel {
+    font-size: 44px;
+  }
 }
 
 .bereichstitel {
@@ -696,8 +735,9 @@ h1:focus {
 .umschalter__knopf {
   padding: 0 var(--abstand-4);
   border-radius: var(--radius-mittel);
-  border: 2px solid var(--text);
+  border: 2px solid transparent;
   background: var(--oberflaeche);
+  box-shadow: var(--schatten);
 }
 
 .umschalter__knopf[aria-pressed="true"] {
@@ -1284,6 +1324,7 @@ body {
 
 /* Startbildschirm: weiße Kachel, Kinderfarbe als breiter Streifen oben und Rahmen ums Foto. */
 .kachel {
+  min-height: 0;
   background: var(--oberflaeche);
   color: var(--text);
   border: 0;
@@ -1291,14 +1332,9 @@ body {
   box-shadow: var(--schatten);
 }
 
-/* Gerader Farbstreifen oben; die Ecken schneidet overflow: hidden der Kachel ab. */
-.kachel::after {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 14px;
-  background: var(--kachel-farbe);
-  pointer-events: none;
+.kachel__oeffnen {
+  min-height: 360px;
+  justify-content: center;
 }
 
 .kachel__cover {
@@ -1335,7 +1371,9 @@ body {
 }
 
 .kachel__name {
-  font-size: 34px;
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
 }
 
 .kachel__play {
@@ -1350,10 +1388,10 @@ body {
   box-shadow: var(--schatten-stark);
 }
 
-/* Kopfzeile im Kinderbereich: rundes Foto vor dem Namen. */
+/* Seitenkopf im Kinderbereich: rundes Foto vor dem Namen, Ring in der Kinderfarbe wie auf dem Startbildschirm. */
 .kopf__foto {
-  width: 56px;
-  height: 56px;
+  width: 72px;
+  height: 72px;
   border-radius: 50%;
   object-fit: cover;
   flex: none;
@@ -1530,4 +1568,21 @@ h1[tabindex="-1"]:focus {
   --ladeindikator-farbe: currentColor;
   width: 26px;
   height: 26px;
+}
+
+/* Abschnittstitel groß und fett wie im Familienplaner; „Zuletzt gehört“ mit größeren Covern. */
+.sektionstitel {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.streifen > .karte {
+  flex: 0 0 168px;
+}
+
+@media (min-width: 700px) {
+  .streifen > .karte {
+    flex-basis: 200px;
+  }
 }

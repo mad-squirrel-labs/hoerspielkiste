@@ -61,6 +61,7 @@ export function Kinderbereich({ kind, ansicht }: { kind: OeffentlichesKind; ansi
     <KindRahmen
       kind={kind.id}
       titel={kind.name}
+      untertitel={suche ? "Suchen" : "Meine Hörspiele"}
       zusatz={
         <button
           type="button"

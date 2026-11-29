@@ -6,7 +6,8 @@ import { erstelleApi } from "./gemeinsam/api/logik";
 import type { EventQuelleKlasse } from "./gemeinsam/api/live";
 import { useDaten } from "./gemeinsam/api/useDaten";
 import { pruefeKonfiguration } from "./gemeinsam/konfiguration";
-import { AnsichtsTitel, ZustandsFlaeche } from "./gemeinsam/komponenten";
+import { ZustandsFlaeche } from "./gemeinsam/komponenten";
+import { Seitenkopf } from "./gemeinsam/Seitenkopf";
 import { AppKontext, useApp, type AppKontextWert } from "./gemeinsam/kontext";
 import { parseHash, routeGueltig, routeZuHash, type Route } from "./gemeinsam/navigation";
 import { useLive } from "./jetztlaeuft/useLive";
@@ -104,9 +105,7 @@ export function App({ holen = standardHolen, EventQuelle = standardEventQuelle, 
   }
   return (
     <div className="seite">
-      <header className="kopf">
-        <AnsichtsTitel className="wortmarke">Hörspielkiste</AnsichtsTitel>
-      </header>
+      <Seitenkopf titel="Hörspielkiste" />
       <main>
         {zustand.art === "laden" && <ZustandsFlaeche art="laden" />}
         {zustand.art === "fehler" && <ZustandsFlaeche art="fehler" onWiederholen={neuLaden} />}

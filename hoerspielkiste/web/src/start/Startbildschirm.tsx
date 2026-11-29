@@ -1,10 +1,10 @@
 import type { CSSProperties } from "react";
 import type { OeffentlichesKind } from "../../../src/shared/api-typen";
-import { AnsichtsTitel, Cover, SymbolKnopf } from "../gemeinsam/komponenten";
+import { Cover, SymbolKnopf } from "../gemeinsam/komponenten";
 import { useApp } from "../gemeinsam/kontext";
+import { Seitenkopf } from "../gemeinsam/Seitenkopf";
 import { hatWiedergabe } from "../jetztlaeuft/logik";
 import { usePlayPause } from "../jetztlaeuft/usePlayPause";
-import { Signet } from "./Signet";
 import { initiale, kachelFarben } from "./logik";
 
 function KinderKachel({ kind }: { kind: OeffentlichesKind }) {
@@ -64,12 +64,11 @@ export function Startbildschirm() {
   const { konfiguration, navigiere } = useApp();
   return (
     <div className="seite">
-      <header className="kopf">
-        <Signet />
-        <AnsichtsTitel className="wortmarke">Hörspielkiste</AnsichtsTitel>
-        <span className="kopf__luecke" />
-        <SymbolKnopf symbol="schloss" label="Elternbereich öffnen" onClick={() => navigiere({ seite: "eltern" })} />
-      </header>
+      <Seitenkopf
+        titel="Hörspielkiste"
+        untertitel="Wer möchte hören?"
+        aktionen={<SymbolKnopf symbol="schloss" label="Elternbereich öffnen" onClick={() => navigiere({ seite: "eltern" })} />}
+      />
       <main>
         <ul className="kacheln" aria-label="Bereiche">
           {konfiguration.kinder.map((k) => (

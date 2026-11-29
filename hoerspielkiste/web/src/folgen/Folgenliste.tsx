@@ -35,6 +35,7 @@ export function Folgenliste({ kind, uri }: { kind: OeffentlichesKind; uri: Medie
     <KindRahmen
       kind={kind.id}
       titel={reihe?.titel ?? "Folgen"}
+      untertitel={kind.name}
       zurueck={{ label: "Zurück zu meinen Hörspielen", onClick: () => navigiere({ seite: "kind", kind: kind.id, ansicht: "bibliothek" }) }}
     >
       {zustand.art === "laden" && <ZustandsFlaeche art="laden" />}
