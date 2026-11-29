@@ -9,6 +9,8 @@ import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.InputType;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -40,9 +42,14 @@ public class StartActivity extends Activity {
     private static final String SCHLUESSEL_ADRESSE = "adresse";
     private static final int STANDARD_PORT = 8099;
     private static final int ANFRAGE_DATEI = 1;
+    /** Nach einem Verbindungsfehler (z. B. Neustart der HA-App beim Update) automatisch erneut versuchen. */
+    private static final long WIEDERHOLEN_NACH_MS = 5000;
 
     private WebView webView;
     private ValueCallback<Uri[]> dateiRueckgabe;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    /** Gesetzt, solange die Fehlerseite sichtbar ist: der nächste automatische Versuch. */
+    private Runnable wiederholung;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -97,6 +104,7 @@ public class StartActivity extends Activity {
 
     @SuppressLint("SetJavaScriptEnabled")
     private void zeigeHoerspielkiste(String adresse, Bundle zustand) {
+        stoppeWiederholung();
         final Uri basis = Uri.parse(adresse);
         webView = new WebView(this);
         webView.setBackgroundColor(getColor(R.color.hintergrund));
@@ -178,17 +186,24 @@ public class StartActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (webView != null) webView.onResume();
+        // Zurück aus dem Hintergrund und die Fehlerseite ist offen: sofort neu versuchen.
+        if (wiederholung != null) {
+            handler.removeCallbacks(wiederholung);
+            handler.post(wiederholung);
+        }
         vollbild();
     }
 
     @Override
     protected void onPause() {
         if (webView != null) webView.onPause();
+        if (wiederholung != null) handler.removeCallbacks(wiederholung);
         super.onPause();
     }
 
     @Override
     protected void onDestroy() {
+        stoppeWiederholung();
         if (webView != null) {
             webView.destroy();
             webView = null;
@@ -237,6 +252,7 @@ public class StartActivity extends Activity {
     // ---------- Einrichtung und Fehler ----------
 
     private void zeigeEinrichtung(String vorbelegung) {
+        stoppeWiederholung();
         if (webView != null) {
             webView.destroy();
             webView = null;
@@ -294,7 +310,7 @@ public class StartActivity extends Activity {
         LinearLayout spalte = spalte();
         spalte.addView(titel("Hörspielkiste nicht erreichbar"));
         spalte.addView(text("Ist das Gerät im WLAN zu Hause und läuft der Raspberry Pi?\n\nAdresse: " + adresse
-                + "\nGrund: " + grund));
+                + "\nGrund: " + grund + "\n\nNeuer Versuch alle paar Sekunden …"));
         Button nochmal = knopf("Erneut versuchen", true);
         nochmal.setOnClickListener(v -> zeigeHoerspielkiste(adresse, null));
         spalte.addView(nochmal, abstand(24));
@@ -302,6 +318,15 @@ public class StartActivity extends Activity {
         aendern.setOnClickListener(v -> zeigeEinrichtung(adresse));
         spalte.addView(aendern, abstand(12));
         setContentView(rolle(spalte));
+        wiederholung = () -> zeigeHoerspielkiste(adresse, null);
+        handler.postDelayed(wiederholung, WIEDERHOLEN_NACH_MS);
+    }
+
+    private void stoppeWiederholung() {
+        if (wiederholung != null) {
+            handler.removeCallbacks(wiederholung);
+            wiederholung = null;
+        }
     }
 
     private int dp(int wert) {
