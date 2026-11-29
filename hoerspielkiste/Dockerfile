@@ -31,5 +31,5 @@ COPY package.json ./
 COPY run.sh /run.sh
 RUN chmod a+x /run.sh
 EXPOSE 8099
-LABEL io.hass.type="addon" io.hass.version="0.3.1"
+LABEL io.hass.type="addon" io.hass.version="0.3.2"
 CMD ["/run.sh"]

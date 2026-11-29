@@ -1,36 +1,23 @@
 /**
  * Bildproxy: lädt Cover ausschließlich vom konfigurierten MA-Host (Protokoll, Host und Port aus ma_url)
- * und nur dessen /imageproxy. Der Token des Kindes wird serverseitig als
+ * und nur dessen /imageproxy/<proxy_id>. Der Browser übergibt nur die proxy_id, nie eine URL. Der Token des Kindes wird serverseitig als
  * "Authorization: Bearer" angehängt (HTTP-Anmeldeweg von MA laut Anhang A.1) und erscheint nie in URL,
  * Header oder Body der Antwort an den Browser. Weitergereicht werden nur Bilddaten und Content-Type.
  */
 import { ApiFehler } from "./fehler.ts";
-import { MA_BILDPROXY_PFAD, maHttpBasis } from "./medien.ts";
+import { BILD_GROESSE, BILD_ID_MUSTER, MA_BILDPROXY_PFAD, maHttpBasis } from "./medien.ts";
 
 export const MAX_BILD_BYTES = 5 * 1024 * 1024;
 export const BILD_ZEITLIMIT_MS = 10_000;
 
-/** Prüft die Ziel-URL gegen den MA-Host; liefert die normalisierte URL oder wirft 403/400. */
-export function pruefeBildUrl(roh: unknown, maUrl: string): URL {
-  if (typeof roh !== "string" || roh === "" || roh.length > 2048) {
-    throw new ApiFehler(400, "UNGUELTIGE_ANFRAGE", "Dieses Bild kenne ich nicht.", "Bild-URL fehlt oder ist zu lang.");
+/** Prüft die proxy_id und baut die Ziel-URL auf dem MA-Host; wirft 400 bei ungültiger id. */
+export function bildZielAusId(roh: unknown, maUrl: string): URL {
+  const id = typeof roh === "string" ? roh.toLowerCase() : "";
+  if (!BILD_ID_MUSTER.test(id)) {
+    throw new ApiFehler(400, "UNGUELTIGE_ANFRAGE", "Dieses Bild kenne ich nicht.", "Bild-id fehlt oder ist keine proxy_id (64 Hex-Zeichen).");
   }
-  let ziel: URL;
-  try {
-    ziel = new URL(roh);
-  } catch {
-    throw new ApiFehler(400, "UNGUELTIGE_ANFRAGE", "Dieses Bild kenne ich nicht.", "Bild-URL ist keine gültige URL.");
-  }
-  const basis = new URL(maHttpBasis(maUrl));
-  const erlaubt =
-    ziel.protocol === basis.protocol &&
-    ziel.host === basis.host &&
-    ziel.username === "" &&
-    ziel.password === "" &&
-    ziel.pathname === MA_BILDPROXY_PFAD;
-  if (!erlaubt) {
-    throw new ApiFehler(403, "VERBOTEN", "Dieses Bild darf ich nicht laden.", "Bild-URL zeigt nicht auf den Bildproxy des MA-Hosts.");
-  }
+  const ziel = new URL(`${MA_BILDPROXY_PFAD}/${id}`, maHttpBasis(maUrl));
+  ziel.searchParams.set("size", String(BILD_GROESSE));
   return ziel;
 }
 

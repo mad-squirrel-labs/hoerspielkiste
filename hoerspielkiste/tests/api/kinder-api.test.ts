@@ -253,21 +253,26 @@ describe("Wiedergabe", () => {
 });
 
 describe("Bildproxy und Favoriten", () => {
-  it("lädt nur vom MA-Host, Token nur serverseitig", async () => {
+  it("lädt nur /imageproxy/<proxy_id> vom MA-Host, Token nur serverseitig", async () => {
     const holen = vi.fn(async () => new Response(new Uint8Array([1, 2, 3]), { status: 200, headers: { "content-type": "image/png" } }));
     const t = await aufbau({ holen: holen as unknown as typeof fetch });
-    const ok = await t.anfrage(`/api/kinder/0/bild?url=${encodeURIComponent("http://ma-testhost:8095/imageproxy?path=abc&size=300")}`);
+    const id = "ab".repeat(32);
+    const ok = await t.anfrage(`/api/kinder/0/bild?id=${id}`);
     expect(ok.res.status).toBe(200);
     expect(ok.res.headers.get("content-type")).toBe("image/png");
     expect(new Uint8Array(await ok.res.arrayBuffer())).toEqual(new Uint8Array([1, 2, 3]));
-    const init = (holen.mock.calls[0] as unknown as [string, RequestInit])[1];
+    const [url, init] = holen.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe(`http://ma-testhost:8095/imageproxy/${id}?size=256`);
     expect((init.headers as Record<string, string>).Authorization).toBe(`Bearer ${TEST_TOKEN_A}`);
     expect(ok.text + JSON.stringify([...ok.res.headers.entries()])).not.toContain(TEST_TOKEN_A);
 
-    for (const fremd of ["http://anderer-host:8095/imageproxy?path=x", "http://ma-testhost:9999/imageproxy?path=x", "http://ma-testhost:8095/api"]) {
-      const r = await t.anfrage(`/api/kinder/0/bild?url=${encodeURIComponent(fremd)}`);
-      expect(r.res.status, fremd).toBe(403);
+    // Keine URLs mehr vom Browser, nur gültige proxy_ids (64 Hex-Zeichen).
+    for (const falsch of ["", "abc", "zz".repeat(32), "../api", `${id}/x`, encodeURIComponent("http://anderer-host/imageproxy/" + id)]) {
+      const r = await t.anfrage(`/api/kinder/0/bild?id=${falsch}`);
+      expect(r.res.status, falsch).toBe(400);
     }
+    const ohne = await t.anfrage(`/api/kinder/0/bild?url=${encodeURIComponent("http://ma-testhost:8095/imageproxy?path=x")}`);
+    expect(ohne.res.status).toBe(400);
     expect(holen).toHaveBeenCalledTimes(1);
   });
 
