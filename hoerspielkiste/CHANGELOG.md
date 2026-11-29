@@ -2,6 +2,12 @@
 
 Alle Änderungen der HA-App „Hörspielkiste“. Versionierung nach [SemVer](https://semver.org/lang/de/).
 
+## 0.4.1
+
+- Geändert: Auch die Folgenliste einer Reihe zeigt die Folgen jetzt als große Cover im Raster (zwei Spalten,
+  ab 700 px drei) statt als Liste untereinander; Play-Knopf auf dem Cover.
+- Behoben: Die Folgennummer erscheint nicht mehr doppelt, wenn sie schon im Titel steht („127 Folge 127: …“).
+
 ## 0.4.0
 
 - Neu: Fotos der Kinder. Im Elternbereich unter „Fotos der Kinder“ je Kind ein Foto wählen, ersetzen oder

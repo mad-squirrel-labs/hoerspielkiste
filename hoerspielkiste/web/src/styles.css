@@ -1445,3 +1445,82 @@ h1[tabindex="-1"]:focus {
   outline: none;
   box-shadow: none;
 }
+
+/* Folgenliste: große Cover im Raster (2 Spalten, ab 700 px 3 Spalten) statt Liste. */
+.folgen {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--abstand-4);
+}
+
+@media (min-width: 700px) {
+  .folgen {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.folge__ziel {
+  position: relative;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--abstand-2);
+  height: 100%;
+  padding: 0 0 var(--abstand-2);
+  border: 0;
+  border-radius: var(--radius-karte);
+  background: transparent;
+  box-shadow: none;
+}
+
+.folge__bild {
+  position: relative;
+  flex: none;
+  display: block;
+}
+
+.folge__cover {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  border-radius: 24px;
+}
+
+.folge__bild .badge-gehoert {
+  top: 10px;
+  right: 10px;
+  width: 36px;
+  height: 36px;
+}
+
+.folge__text {
+  padding: 0 var(--abstand-1);
+}
+
+.folge__titel {
+  font-size: 20px;
+}
+
+/* Play-Symbol als runder Knopf unten rechts auf dem Cover. */
+.folge__play {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--oberflaeche);
+  color: var(--primaer);
+  box-shadow: var(--schatten-stark);
+}
+
+.folge__ziel:focus-visible {
+  box-shadow: var(--fokus);
+}
+
+.folgen-kopf__cover {
+  width: 160px;
+  height: 160px;
+}

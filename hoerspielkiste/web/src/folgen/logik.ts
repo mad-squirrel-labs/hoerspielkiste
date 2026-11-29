@@ -72,3 +72,9 @@ export function folgenLabel(e: MedienEintrag): string {
   teile.push("abspielen");
   return teile.join(", ");
 }
+
+
+/** true, wenn der Titel die Folgennummer schon enthält (z. B. "Folge 127: …") – dann keine doppelte Nummer. */
+export function titelNenntNummer(titel: string, nummer: number): boolean {
+  return new RegExp(`(^|\\D)${nummer}(\\D|$)`).test(titel);
+}

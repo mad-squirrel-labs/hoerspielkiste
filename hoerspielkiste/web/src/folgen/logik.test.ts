@@ -75,3 +75,13 @@ describe("folgenLabel", () => {
     expect(folgenLabel(eintrag({ titel: "Ohne" }))).toBe("Ohne, abspielen");
   });
 });
+
+describe("titelNenntNummer", () => {
+  it("erkennt die Nummer im Titel, damit sie nicht doppelt erscheint", async () => {
+    const { titelNenntNummer } = await import("./logik");
+    expect(titelNenntNummer("Folge 127: Ein Kumpel für Alex", 127)).toBe(true);
+    expect(titelNenntNummer("127/Der Ausflug", 127)).toBe(true);
+    expect(titelNenntNummer("Folge 1270: Anders", 127)).toBe(false);
+    expect(titelNenntNummer("Der Ausflug", 12)).toBe(false);
+  });
+});

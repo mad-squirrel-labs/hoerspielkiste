@@ -5,7 +5,7 @@ import { Cover, ZustandsFlaeche } from "../gemeinsam/komponenten";
 import { useApp } from "../gemeinsam/kontext";
 import { Symbol } from "../gemeinsam/symbole";
 import { KindRahmen } from "../kind/KindRahmen";
-import { datumText, folgenLabel, SORTIER_TEXTE, sortiereFolgen } from "./logik";
+import { datumText, folgenLabel, SORTIER_TEXTE, sortiereFolgen, titelNenntNummer } from "./logik";
 
 const MODI: FolgenReihenfolge[] = ["neueste", "aelteste"];
 
@@ -71,17 +71,17 @@ export function Folgenliste({ kind, uri }: { kind: OeffentlichesKind; uri: Medie
                           <Symbol name="haken" groesse={18} />
                         </span>
                       )}
+                      <span className="folge__play" aria-hidden="true">
+                        <Symbol name="play" gefuellt />
+                      </span>
                     </span>
                     <span className="folge__text">
                       <span className="folge__titel" title={f.titel}>
-                        {typeof f.folgenNummer === "number" && <span className="folge__nummer">{f.folgenNummer}</span>}
+                        {typeof f.folgenNummer === "number" && !titelNenntNummer(f.titel, f.folgenNummer) && <span className="folge__nummer">{f.folgenNummer}</span>}
                         {f.titel}
                       </span>
                       {datum && <span className="folge__zusatz">{datum}</span>}
                       {f.gehoert === true && <span className="folge__zusatz folge__gehoert">Schon gehört</span>}
-                    </span>
-                    <span className="folge__play">
-                      <Symbol name="play" gefuellt />
                     </span>
                   </button>
                 </li>
