@@ -2,6 +2,12 @@
 
 Alle Änderungen der HA-App „Hörspielkiste“. Versionierung nach [SemVer](https://semver.org/lang/de/).
 
+## 0.3.2
+
+- Behoben: Cover wurden nicht angezeigt. MA 2.10 liefert Bilder nur noch unter `/imageproxy/<proxy_id>`;
+  der alte Weg `/imageproxy?path=…` antwortet mit HTTP 400. Die App nutzt jetzt die `proxy_id` der Bilder.
+- Sicherer: Der Browser übergibt dem Bildproxy nur noch die `proxy_id` (64 Hex-Zeichen), keine URL mehr.
+
 ## 0.3.1
 
 - Behoben: Anmeldung bei Music Assistant scheiterte. MA 2.10 verlangt `message_id` auch beim `auth`-Befehl und

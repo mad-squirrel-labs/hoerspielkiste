@@ -11,6 +11,18 @@ export interface MaBild {
   type?: string;
   path?: string;
   provider?: string;
+  /** MA 2.10: Kennung für `/imageproxy/<proxy_id>` (64 Hex-Zeichen). */
+  proxy_id?: string | null;
+}
+
+/** Gültige proxy_id von MA: genau 64 Hex-Zeichen. */
+export const BILD_ID_MUSTER = /^[0-9a-f]{64}$/;
+
+/** Größe, die der MA-Bildproxy liefert (MA erlaubt 0, 80, 160, 256, 512, 1024). */
+export const BILD_GROESSE = 256;
+
+function hatProxyId(b: MaBild | null | undefined): b is MaBild & { proxy_id: string } {
+  return !!b && typeof b.proxy_id === "string" && BILD_ID_MUSTER.test(b.proxy_id.toLowerCase());
 }
 
 /** Zusätzlich gelesene, optionale Felder (nur lesend, keine Änderung am MA-Modul). */
@@ -43,16 +55,16 @@ export function kindUri(element: MaMedienElement, mapping: MaProviderMapping): s
   return `${mapping.provider_instance}://${element.media_type}/${mapping.item_id}`;
 }
 
-function bildAus(element: MaElementErweitert): MaBild | undefined {
+function bildAus(element: MaElementErweitert): (MaBild & { proxy_id: string }) | undefined {
   const direkt = element.image;
-  if (direkt && typeof direkt.path === "string" && direkt.path !== "") return direkt;
+  if (hatProxyId(direkt)) return direkt;
   const liste = element.metadata?.images;
   if (Array.isArray(liste)) {
-    const passend = liste.find((b) => b?.type === "thumb" && typeof b.path === "string") ?? liste.find((b) => typeof b?.path === "string");
-    if (passend) return passend;
+    const passend = liste.find((b) => b?.type === "thumb" && hatProxyId(b)) ?? liste.find((b) => hatProxyId(b));
+    if (hatProxyId(passend)) return passend;
   }
   const album = element.album?.image;
-  if (album && typeof album.path === "string" && album.path !== "") return album;
+  if (hatProxyId(album)) return album;
   return undefined;
 }
 
@@ -63,15 +75,14 @@ export function maHttpBasis(maUrl: string): string {
   return `${protokoll}//${url.host}`;
 }
 
-/** Bild-URL für den Browser: immer über /api/kinder/:kind/bild, nie mit Token. */
-export function bildUrlFuer(element: MaElementErweitert, kindId: KindId, maBasis: string): string | undefined {
+/**
+ * Bild-URL für den Browser: immer über /api/kinder/:kind/bild?id=<proxy_id>, nie mit Token.
+ * MA 2.10 liefert Bilder nur noch unter /imageproxy/<proxy_id> (der alte ?path=-Weg antwortet 400).
+ */
+export function bildUrlFuer(element: MaElementErweitert, kindId: KindId, _maBasis?: string): string | undefined {
   const bild = bildAus(element);
-  if (!bild?.path) return undefined;
-  const ziel = new URL(MA_BILDPROXY_PFAD, maBasis);
-  ziel.searchParams.set("path", bild.path);
-  if (bild.provider) ziel.searchParams.set("provider", bild.provider);
-  ziel.searchParams.set("size", "300");
-  return `/api/kinder/${kindId}/bild?url=${encodeURIComponent(ziel.toString())}`;
+  if (!bild) return undefined;
+  return `/api/kinder/${kindId}/bild?id=${bild.proxy_id.toLowerCase()}`;
 }
 
 /** Folgennummer aus dem Titel, z. B. "Folge 101: …", "101/Der …", "Episode 7". */

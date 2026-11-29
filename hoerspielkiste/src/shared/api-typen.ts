@@ -251,12 +251,12 @@ export interface FavoritAntwort {
 export type JetztLaeuftAntwort = JetztLaeuft;
 
 /**
- * GET /api/kinder/:kind/bild?url=<bild-url> – Bildproxy. Die URL muss auf den MA-Host (Host und Port aus
- * ma_url) und dessen /imageproxy zeigen, sonst 403. Antwort: Bilddaten (image/*), kein JSON.
- * Der MA-Token wird nur serverseitig angehängt.
+ * GET /api/kinder/:kind/bild?id=<proxy_id> – Bildproxy. `id` ist die `proxy_id` des MA-Bildes
+ * (64 Hex-Zeichen); der Server lädt ausschließlich `<ma_url-Host>/imageproxy/<id>?size=256`.
+ * Ungültige id → 400. Antwort: Bilddaten (image/*), kein JSON. Der MA-Token wird nur serverseitig angehängt.
  */
 export interface BildAnfrage {
-  url: string;
+  id: string;
 }
 /** Markertyp für Endpunkte mit Binärantwort (kein JSON). */
 export interface BinaerAntwort {

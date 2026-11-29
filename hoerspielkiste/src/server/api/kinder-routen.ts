@@ -21,7 +21,7 @@ import { MA_BEFEHLE } from "../ma/befehle.ts";
 import { MaBefehlsFehler } from "../ma/fehler.ts";
 import type { MaMedienElement } from "../ma/typen.ts";
 import { maskiereTyptreu, type Logger, type Maskierer } from "../maskierung.ts";
-import { ladeBild, pruefeBildUrl } from "./bild.ts";
+import { bildZielAusId, ladeBild } from "./bild.ts";
 import { alsAntwort, ApiFehler, bildeFehlerAb, TEXTE } from "./fehler.ts";
 import { begrenzeLautstaerke } from "./jetzt-laeuft.ts";
 import type { KindDienst } from "./kind-dienst.ts";
@@ -301,7 +301,7 @@ export function registriereKinderRouten(app: Hono, o: KinderRoutenOptionen): voi
   app.get(
     teilpfad("bild"),
     behandle(async (c, d) => {
-      const ziel = pruefeBildUrl(c.req.query("url"), o.maUrl);
+      const ziel = bildZielAusId(c.req.query("id"), o.maUrl);
       return ladeBild(ziel, d.serverToken(), o.holen);
     }),
   );
