@@ -89,6 +89,9 @@ export interface Zeitlimits {
   anfrageMs: number;
 }
 
+/** Feste message_id der Anmeldung (MA verlangt das Feld auch bei auth). */
+export const AUTH_MESSAGE_ID: string = MA_BEFEHLE.auth;
+
 export const STANDARD_ZEITLIMITS: Zeitlimits = Object.freeze({ handshakeMs: 10_000, authMs: 10_000, anfrageMs: 30_000 });
 
 export interface VerbindungsOptionen {
@@ -335,8 +338,8 @@ export class MaVerbindung implements MaAnfrager {
       return;
     }
     if (this.zustand === "authentifiziere") {
-      // auth wird ohne message_id gesendet (AK1); jede Antwort mit authenticated, result oder
-      // error_code ist daher die Auth-Antwort – auch Fehler ohne message_id (AK2).
+      // Jede Antwort mit authenticated, result oder error_code ist die Auth-Antwort –
+      // mit message_id AUTH_MESSAGE_ID oder ohne message_id (ältere Server, AK2).
       const zurAuth =
         typeof nachricht.event !== "string" &&
         ("authenticated" in nachricht || "result" in nachricht || "error_code" in nachricht);
@@ -375,7 +378,9 @@ export class MaVerbindung implements MaAnfrager {
     this.starteTimer("phase", this.limits.authMs, () =>
       this.beendeSocket(new MaZeitueberschreitungFehler(MA_BEFEHLE.auth, this.limits.authMs).message, "abbruch"),
     );
-    const auth = { command: MA_BEFEHLE.auth, args: { token: this.token } };
+    // MA 2.10 verlangt message_id auch bei auth (CommandMessage.from_json, sonst MissingField und
+    // Verbindungsabbruch mit Code 1000) – am echten System festgestellt am 29.11.2026.
+    const auth = { message_id: AUTH_MESSAGE_ID, command: MA_BEFEHLE.auth, args: { token: this.token } };
     this.log.debug(`[MA ${this.name}] sende`, auth);
     try {
       this.sendeRoh(auth);

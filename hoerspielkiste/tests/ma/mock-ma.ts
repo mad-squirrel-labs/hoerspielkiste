@@ -183,6 +183,11 @@ export class MockMaServer {
   verarbeite(socket: MockSocket, nachricht: Record<string, unknown>): void {
     const id = nachricht.message_id;
     if (nachricht.command === "auth") {
+      // Wie MA 2.10: ohne message_id scheitert CommandMessage.from_json, der Server schließt (Code 1000).
+      if (typeof id !== "string") {
+        queueMicrotask(() => socket.schliesseVomServer("Code 1000"));
+        return;
+      }
       const art = this.optionen.auth ?? "ok";
       queueMicrotask(() => {
         if (socket.geschlossen || art === "still") return;

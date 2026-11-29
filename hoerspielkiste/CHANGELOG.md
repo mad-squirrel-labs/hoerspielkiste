@@ -2,6 +2,11 @@
 
 Alle Änderungen der HA-App „Hörspielkiste“. Versionierung nach [SemVer](https://semver.org/lang/de/).
 
+## 0.3.1
+
+- Behoben: Anmeldung bei Music Assistant scheiterte. MA 2.10 verlangt `message_id` auch beim `auth`-Befehl und
+  schloss die Verbindung sonst sofort (Code 1000). Die App sendet jetzt `message_id` mit.
+
 ## 0.3.0
 
 - Geändert: `admin_pin` ist jetzt Pflicht (4 bis 64 Zeichen). Ohne PIN startet die App nicht und meldet im
