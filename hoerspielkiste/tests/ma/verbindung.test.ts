@@ -62,9 +62,9 @@ describe("AK1 Handshake und Auth", () => {
     const erste = server.letzter.gesendet[0]!;
     expect(server.letzter.gesendet).toHaveLength(1);
     expect(erste.command).toBe("auth");
-    // AK1: exakt {command:'auth', args:{token}} – ohne message_id.
-    expect(erste).toEqual({ command: "auth", args: { token: TEST_TOKEN_A } });
-    expect(Object.keys(erste).sort()).toEqual(["args", "command"]);
+    // AK1: {message_id, command:'auth', args:{token}} – MA 2.10 verlangt message_id auch hier.
+    expect(erste).toEqual({ message_id: "auth", command: "auth", args: { token: TEST_TOKEN_A } });
+    expect(Object.keys(erste).sort()).toEqual(["args", "command", "message_id"]);
     const status = verbindung.status();
     expect(status.zustand).toBe("bereit");
     expect(status.serverInfo).toEqual({ serverVersion: "2.10.99-test", schemaVersion: 40, minSupportedSchemaVersion: 24 });
