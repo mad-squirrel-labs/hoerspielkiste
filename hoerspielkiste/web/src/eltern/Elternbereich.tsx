@@ -7,6 +7,8 @@ import { useApp } from "../gemeinsam/kontext";
 import { leseGeraetestart, schreibeGeraetestart } from "../start/logik";
 import { BestaetigungsDialog } from "./BestaetigungsDialog";
 import { PinEingabe } from "./PinEingabe";
+import { verkleinereFoto } from "./foto";
+import { initiale } from "../start/logik";
 import { ELTERN_TEXTE, erreichbarText, schemaWarnung, sitzungsAblauf, tokenWarnText, tokenWarnungen } from "./logik";
 
 type Sitzung =
@@ -22,6 +24,85 @@ function Fakt({ titel, wert }: { titel: string; wert: string }) {
       <dt className="fakt__titel">{titel}</dt>
       <dd className="fakt__wert">{wert}</dd>
     </div>
+  );
+}
+
+/** Fotos der Kinder: hochladen (vorher im Browser verkleinert), ersetzen, entfernen. Gespeichert nur auf dem Pi. */
+function FotoSektion() {
+  const { api, konfiguration, setzeFoto } = useApp();
+  const [laeuft, setLaeuft] = useState<KindId | null>(null);
+  const [meldung, setMeldung] = useState<string>("");
+
+  const hochladen = async (kind: KindId, datei: File | undefined) => {
+    if (!datei) return;
+    setLaeuft(kind);
+    setMeldung("");
+    try {
+      const daten = await verkleinereFoto(datei);
+      const antwort = await api("fotoHochladen", { kind, anfrage: { daten } });
+      setzeFoto(kind, antwort.fotoUrl);
+      setMeldung("Foto gespeichert.");
+    } catch (e) {
+      setMeldung(e instanceof Error && !("code" in e) ? e.message : technischerText(e));
+    } finally {
+      setLaeuft(null);
+    }
+  };
+
+  const entfernen = async (kind: KindId) => {
+    setLaeuft(kind);
+    setMeldung("");
+    try {
+      await api("fotoLoeschen", { kind });
+      setzeFoto(kind, undefined);
+      setMeldung("Foto entfernt.");
+    } catch (e) {
+      setMeldung(technischerText(e));
+    } finally {
+      setLaeuft(null);
+    }
+  };
+
+  return (
+    <>
+      <p className="eltern__erklaerung">Das Foto erscheint auf dem Startbildschirm und oben im Bereich des Kindes. Es wird nur auf dem Pi gespeichert.</p>
+      <ul className="fotoliste">
+        {konfiguration.kinder.map((k) => (
+          <li key={k.id} className="fotoliste__eintrag">
+            {k.fotoUrl ? (
+              <img className="fotoliste__bild" src={k.fotoUrl} alt={`Foto von ${k.name}`} />
+            ) : (
+              <span className="fotoliste__bild fotoliste__bild--leer" aria-hidden="true">
+                {initiale(k.name)}
+              </span>
+            )}
+            <span className="fotoliste__name">{k.name}</span>
+            <label className={`ziel knopf knopf--primaer${laeuft !== null ? " knopf--deaktiviert" : ""}`}>
+              {k.fotoUrl ? "Foto ersetzen" : "Foto wählen"}
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="unsichtbar"
+                aria-label={`Foto wählen für ${k.name}`}
+                disabled={laeuft !== null}
+                onChange={(e) => {
+                  void hochladen(k.id, e.target.files?.[0]);
+                  e.target.value = "";
+                }}
+              />
+            </label>
+            {k.fotoUrl && (
+              <button type="button" className="ziel knopf" disabled={laeuft !== null} onClick={() => void entfernen(k.id)}>
+                Foto entfernen
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+      <p aria-live="polite" className="eltern__meldung">
+        {laeuft !== null ? "Foto wird gespeichert …" : meldung}
+      </p>
+    </>
   );
 }
 
@@ -246,6 +327,13 @@ function ElternInhalt({ pinGesetzt, onAbgelaufen }: { pinGesetzt: boolean; onAbg
             </label>
           ))}
         </fieldset>
+      </section>
+
+      <section className="eltern__sektion" aria-labelledby="s-fotos">
+        <h2 id="s-fotos" className="sektionstitel">
+          Fotos der Kinder
+        </h2>
+        <FotoSektion />
       </section>
 
       <section className="eltern__sektion" aria-labelledby="s-favoriten">

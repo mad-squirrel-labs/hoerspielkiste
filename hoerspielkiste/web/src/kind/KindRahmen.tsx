@@ -18,7 +18,8 @@ export function KindRahmen({
   zusatz?: ReactNode;
   children: ReactNode;
 }) {
-  const { navigiere } = useApp();
+  const { navigiere, konfiguration } = useApp();
+  const fotoUrl = konfiguration.kinder.find((k) => k.id === kind)?.fotoUrl;
   return (
     <div className="seite seite--kind">
       <header className="kopf">
@@ -27,6 +28,7 @@ export function KindRahmen({
         ) : (
           <SymbolKnopf symbol="zurueck" label="Zum Startbildschirm" onClick={() => navigiere({ seite: "start" })} />
         )}
+        {fotoUrl && <img className="kopf__foto" src={fotoUrl} alt="" />}
         <AnsichtsTitel>{titel}</AnsichtsTitel>
         <span className="kopf__luecke" />
         {zusatz}

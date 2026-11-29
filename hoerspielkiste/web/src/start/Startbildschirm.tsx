@@ -30,9 +30,13 @@ function KinderKachel({ kind }: { kind: OeffentlichesKind }) {
         aria-label={`Bereich öffnen: ${kind.name}`}
         onClick={() => navigiere({ seite: "kind", kind: kind.id, ansicht: "bibliothek" })}
       >
-        <span className="kachel__initiale" aria-hidden="true">
-          {initiale(kind.name)}
-        </span>
+        {kind.fotoUrl ? (
+          <img className="kachel__foto" src={kind.fotoUrl} alt="" />
+        ) : (
+          <span className="kachel__initiale" aria-hidden="true">
+            {initiale(kind.name)}
+          </span>
+        )}
         <span className="kachel__name">{kind.name}</span>
         {laeuft && (
           <>

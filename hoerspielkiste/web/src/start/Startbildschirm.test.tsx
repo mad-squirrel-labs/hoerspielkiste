@@ -23,6 +23,34 @@ describe("Startbildschirm", () => {
     expect(screen.queryByRole("button", { name: /Wiedergabe/ })).not.toBeInTheDocument();
   });
 
+  it("zeigt das Foto des Kindes statt der Initiale, wenn eines gesetzt ist", async () => {
+    const konfiguration = testKonfiguration({
+      kinder: [
+        { id: 1, name: "Kind 1", farbe: "#3366cc", fotoUrl: "/api/kinder/1/foto?v=5" },
+        { id: 2, name: "Kind 2", farbe: "#cc6633" },
+      ],
+    });
+    const { container } = rendereApp(basisRouten({ konfiguration }));
+    const k1 = await screen.findByRole("button", { name: `Bereich öffnen: Kind 1` });
+    expect(k1.querySelector("img.kachel__foto")?.getAttribute("src")).toBe("/api/kinder/1/foto?v=5");
+    expect(k1.querySelector(".kachel__initiale")).toBeNull();
+    const k2 = screen.getByRole("button", { name: `Bereich öffnen: Kind 2` });
+    expect(k2.querySelector(".kachel__initiale")).toHaveTextContent("K");
+    expect(container.querySelectorAll("img.kachel__foto")).toHaveLength(1);
+  });
+
+  it("verwirft fremde Foto-Adressen aus der Konfiguration", async () => {
+    const konfiguration = testKonfiguration({
+      kinder: [
+        { id: 1, name: "Kind 1", farbe: "#3366cc", fotoUrl: "https://fremd.example/bild.jpg" },
+        { id: 2, name: "Kind 2", farbe: "#cc6633" },
+      ],
+    });
+    const { container } = rendereApp(basisRouten({ konfiguration }));
+    await screen.findByRole("button", { name: `Bereich öffnen: Kind 1` });
+    expect(container.querySelector("img.kachel__foto")).toBeNull();
+  });
+
   it("Klick auf die Kachel öffnet den Bereich des Kindes", async () => {
     rendereApp([...basisRouten(), ...bibliothek(2)]);
     await userEvent.click(await screen.findByRole("button", { name: `Bereich öffnen: Kind 2` }));

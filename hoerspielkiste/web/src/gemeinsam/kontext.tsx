@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import type { KonfigurationAntwort } from "../../../src/shared/api-typen";
+import type { KindId, KonfigurationAntwort } from "../../../src/shared/api-typen";
 import type { LiveZustand } from "../jetztlaeuft/useLive";
 import type { ApiAufruf } from "./api/logik";
 import type { Route } from "./navigation";
@@ -10,6 +10,8 @@ export interface AppKontextWert {
   live: LiveZustand;
   navigiere: (route: Route) => void;
   speicher: Storage | null;
+  /** Aktualisiert das Foto eines Kindes nach Upload/Löschen im Elternbereich (ohne Neuladen). */
+  setzeFoto: (kind: KindId, fotoUrl: string | undefined) => void;
 }
 
 export const AppKontext = createContext<AppKontextWert | null>(null);

@@ -2,6 +2,9 @@
  * Testhilfen für die App-Server-API: App mit gemocktem MA-WebSocket (kein Netz).
  * NUR für Tests. Alle Namen, Tokens, IDs und IPs sind erfunden.
  */
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { vi } from "vitest";
 import { ELTERN_COOKIE_NAME } from "../../src/shared/api-typen.ts";
@@ -102,6 +105,8 @@ export interface AufbauOptionen {
   starten?: boolean;
   absender?: string;
   holen?: typeof fetch;
+  /** Ablage der Kinderfotos (Standard: eigenes temporäres Verzeichnis je Aufbau). */
+  fotoVerzeichnis?: string;
 }
 
 export async function aufbau(o: AufbauOptionen = {}) {
@@ -124,6 +129,7 @@ export async function aufbau(o: AufbauOptionen = {}) {
     absender: () => absender.ip,
     jetzt: () => uhr.t,
     holen,
+    fotoVerzeichnis: o.fotoVerzeichnis ?? mkdtempSync(join(tmpdir(), "hoerspielkiste-fotos-")),
   });
   /** Alle gesendeten Befehle (ohne auth) samt Token der Verbindung, über die sie liefen. */
   const befehle = () =>

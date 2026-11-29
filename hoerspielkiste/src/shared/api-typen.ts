@@ -42,6 +42,11 @@ export interface OeffentlichesKind {
   name: string;
   /** Farbe aus den App-Optionen im Format #RRGGBB. */
   farbe: string;
+  /**
+   * Foto des Kindes (lokal auf dem Pi gespeichert, im Elternbereich hochgeladen), z. B.
+   * "/api/kinder/0/foto?v=1732880000000"; fehlt, wenn kein Foto gesetzt ist.
+   */
+  fotoUrl?: string;
 }
 
 /** Art eines Medieneintrags. Deezer-Hörbücher werden wie Alben dargestellt (art "album"). */
@@ -258,6 +263,22 @@ export type JetztLaeuftAntwort = JetztLaeuft;
 export interface BildAnfrage {
   id: string;
 }
+/**
+ * POST /api/eltern/foto/:kind (PIN-geschützt, gleiche Herkunft) – Körper: die Bilddaten selbst
+ * (Content-Type image/jpeg, image/png oder image/webp; höchstens 2 MB, Typ wird an den Bytes geprüft).
+ * POST /api/eltern/foto/:kind/loeschen – entfernt das Foto.
+ */
+export interface FotoAntwort {
+  kind: KindId;
+  /** Neue Foto-URL oder fehlt nach dem Löschen. */
+  fotoUrl?: string;
+}
+
+/** Markertyp für Endpunkte mit Binärkörper in der Anfrage (kein JSON). */
+export interface BinaerKoerper {
+  daten: Blob;
+}
+
 /** Markertyp für Endpunkte mit Binärantwort (kein JSON). */
 export interface BinaerAntwort {
   readonly binaer: true;
@@ -409,6 +430,7 @@ export const ENDPUNKTE = {
   favorit: { methode: "POST", pfad: "/api/kinder/:kind/favorit", geschuetzt: false },
   jetztLaeuft: { methode: "GET", pfad: "/api/kinder/:kind/jetzt-laeuft", geschuetzt: false },
   bild: { methode: "GET", pfad: "/api/kinder/:kind/bild", geschuetzt: false },
+  foto: { methode: "GET", pfad: "/api/kinder/:kind/foto", geschuetzt: false },
   ereignisseKind: { methode: "GET", pfad: "/api/kinder/:kind/ereignisse", geschuetzt: false },
   ereignisse: { methode: "GET", pfad: "/api/ereignisse", geschuetzt: false },
   elternSitzung: { methode: "GET", pfad: "/api/eltern/sitzung", geschuetzt: false },
@@ -418,6 +440,8 @@ export const ENDPUNKTE = {
   abgleich: { methode: "POST", pfad: "/api/eltern/abgleich", geschuetzt: true },
   notStopp: { methode: "POST", pfad: "/api/eltern/not-stopp", geschuetzt: true },
   diagnose: { methode: "GET", pfad: "/api/eltern/diagnose", geschuetzt: true },
+  fotoHochladen: { methode: "POST", pfad: "/api/eltern/foto/:kind", geschuetzt: true },
+  fotoLoeschen: { methode: "POST", pfad: "/api/eltern/foto/:kind/loeschen", geschuetzt: true },
 } as const satisfies Record<string, { methode: HttpMethode; pfad: string; geschuetzt: boolean }>;
 
 export type EndpunktName = keyof typeof ENDPUNKTE;
@@ -443,6 +467,7 @@ export interface EndpunktTypen {
   favorit: { anfrage: FavoritAnfrage; antwort: FavoritAntwort; fehler: FehlerAntwort };
   jetztLaeuft: { anfrage: KeineAnfrage; antwort: JetztLaeuftAntwort; fehler: FehlerAntwort };
   bild: { anfrage: BildAnfrage; antwort: BinaerAntwort; fehler: FehlerAntwort };
+  foto: { anfrage: KeineAnfrage; antwort: BinaerAntwort; fehler: FehlerAntwort };
   ereignisseKind: { anfrage: KeineAnfrage; antwort: SseEreignis; fehler: FehlerAntwort };
   ereignisse: { anfrage: KeineAnfrage; antwort: SseEreignis; fehler: FehlerAntwort };
   elternSitzung: { anfrage: KeineAnfrage; antwort: ElternSitzungAntwort; fehler: FehlerAntwort };
@@ -452,6 +477,8 @@ export interface EndpunktTypen {
   abgleich: { anfrage: KeineAnfrage; antwort: AbgleichAntwort; fehler: FehlerAntwort };
   notStopp: { anfrage: KeineAnfrage; antwort: NotStoppAntwort; fehler: FehlerAntwort };
   diagnose: { anfrage: KeineAnfrage; antwort: DiagnoseAntwort; fehler: FehlerAntwort };
+  fotoHochladen: { anfrage: BinaerKoerper; antwort: FotoAntwort; fehler: FehlerAntwort };
+  fotoLoeschen: { anfrage: KeineAnfrage; antwort: FotoAntwort; fehler: FehlerAntwort };
 }
 
 /** Wertebereich der Lautstärke laut Vertrag. */
