@@ -191,6 +191,11 @@ Die Hörspielkiste läuft bewusst nur im Heimnetz unter `http://<PI-IP>:8099`.
 
 Pull Requests bauen die App nur unsigniert zur Prüfung.
 
+Ohne eigenen Schlüssel (Schritt 1 nicht erledigt) signiert der Build mit einem **einmaligen Behelfsschlüssel**.
+Die APK ist installierbar. Eine spätere APK lässt sich dann aber nur nach Deinstallation der alten installieren;
+dabei geht die gespeicherte Adresse verloren. Weil die App nur die Oberfläche vom Pi anzeigt, ist ein App-Update
+selten nötig. Neuerungen der Hörspielkiste kommen über das Update der HA-App.
+
 ### Kiosk-Tipps
 
 1. Den Bildschirm-Timeout in den Android-Einstellungen (Display) verlängern.
