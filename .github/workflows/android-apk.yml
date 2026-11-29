@@ -1,5 +1,6 @@
 # Baut die Android-App (WebView im Vollbild) und stellt sie auf main als Release-Download bereit.
-# Pull Requests bauen nur zur Prüfung (unsigniert). Signiert wird mit android/keystore.enc und ANDROID_KEY_PASSWORD.
+# Pull Requests bauen nur zur Prüfung (unsigniert). Signiert wird mit android/keystore.enc und ANDROID_KEY_PASSWORD,
+# ohne eigenen Schlüssel mit einem einmaligen Behelfsschlüssel.
 name: Android – APK bauen
 
 on:
@@ -28,39 +29,50 @@ jobs:
       - name: Signieren?
         id: schluessel
         run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then echo "da=nein" >> "$GITHUB_OUTPUT"
-          elif [ -f android/keystore.enc ]; then echo "da=ja" >> "$GITHUB_OUTPUT"
+          if [ "${{ github.event_name }}" = "pull_request" ]; then echo "art=keine" >> "$GITHUB_OUTPUT"
+          elif [ -f android/keystore.enc ]; then echo "art=eigen" >> "$GITHUB_OUTPUT"
           else
-            echo "::warning::Noch kein Signierschlüssel – erst den Workflow „Android – Signierschlüssel erzeugen“ starten. Es wird nur unsigniert gebaut."
-            echo "da=nein" >> "$GITHUB_OUTPUT"; fi
+            echo "::notice::Kein eigener Signierschlüssel (android/keystore.enc) – es wird ein einmaliger Behelfsschlüssel verwendet."
+            echo "art=behelf" >> "$GITHUB_OUTPUT"; fi
       - name: Schlüssel entschlüsseln
-        if: steps.schluessel.outputs.da == 'ja'
+        if: steps.schluessel.outputs.art == 'eigen'
         env:
           PW: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in android/keystore.enc -out "$RUNNER_TEMP/k.jks" -pass env:PW
           echo "ANDROID_KEYSTORE=$RUNNER_TEMP/k.jks" >> "$GITHUB_ENV"
-      - name: APK bauen
-        env:
-          ANDROID_KEY_PASSWORD: ${{ steps.schluessel.outputs.da == 'ja' && secrets.ANDROID_KEY_PASSWORD || '' }}
+          echo "ANDROID_KEY_PASSWORD=$PW" >> "$GITHUB_ENV"
+      # Ohne eigenen Schlüssel: einmaliger Schlüssel nur für diesen Lauf (wird nirgends gespeichert).
+      # Folge: Eine spätere APK lässt sich nicht als Update installieren, sondern nur nach Deinstallation.
+      - name: Behelfsschlüssel erzeugen
+        if: steps.schluessel.outputs.art == 'behelf'
         run: |
-          [ -n "$ANDROID_KEY_PASSWORD" ] || unset ANDROID_KEY_PASSWORD
-          gradle -p android assembleRelease --no-daemon
+          PW=$(openssl rand -hex 24)
+          echo "::add-mask::$PW"
+          keytool -genkeypair -keystore "$RUNNER_TEMP/k.jks" -storetype JKS -alias hoerspielkiste \
+            -keyalg RSA -keysize 2048 -validity 10000 -storepass "$PW" -keypass "$PW" \
+            -dname "CN=Hoerspielkiste, O=Familie"
+          echo "ANDROID_KEYSTORE=$RUNNER_TEMP/k.jks" >> "$GITHUB_ENV"
+          echo "ANDROID_KEY_PASSWORD=$PW" >> "$GITHUB_ENV"
+      - name: APK bauen
+        run: gradle -p android assembleRelease --no-daemon
       - name: Datei benennen
-        if: steps.schluessel.outputs.da == 'ja'
+        if: steps.schluessel.outputs.art != 'keine'
         run: |
           mkdir -p ausgabe
           cp android/app/build/outputs/apk/release/app-release.apk ausgabe/Hoerspielkiste.apk
       - uses: actions/upload-artifact@v4
-        if: steps.schluessel.outputs.da == 'ja'
+        if: steps.schluessel.outputs.art != 'keine'
         with:
           name: Hoerspielkiste-apk
           path: ausgabe/Hoerspielkiste.apk
       - name: Release mit Download
-        if: steps.schluessel.outputs.da == 'ja'
+        if: steps.schluessel.outputs.art != 'keine'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: android-${{ github.run_number }}
           name: "Hörspielkiste Android ${{ github.run_number }}"
-          body: "Signierte Android-App. Auf dem Tablet herunterladen und installieren. Beim ersten Start die Adresse der Hörspielkiste im Heimnetz eingeben."
+          body: |
+            Android-App der Hörspielkiste. Auf dem Tablet herunterladen und installieren; beim ersten Start die Adresse der Hörspielkiste im Heimnetz eingeben.
+            ${{ steps.schluessel.outputs.art == 'behelf' && 'Signiert mit einem einmaligen Behelfsschlüssel: Eine neuere APK lässt sich nur nach Deinstallation dieser Version installieren.' || 'Signiert mit dem eigenen Schlüssel: Neuere APKs installieren sich als Update.' }}
           files: ausgabe/Hoerspielkiste.apk
