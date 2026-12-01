@@ -4,7 +4,16 @@ import { Cover, SymbolKnopf, VerbindungsHinweis } from "../gemeinsam/komponenten
 import { usePlayPause } from "./usePlayPause";
 import { useApp } from "../gemeinsam/kontext";
 import { Symbol } from "../gemeinsam/symbole";
-import { begrenzeLautstaerke, fortschrittAnzeige, hatWiedergabe, kapitelText, LAUTSTAERKE_SCHRITT, wirksamesMaximum } from "./logik";
+import {
+  begrenzeLautstaerke,
+  fortschrittAnzeige,
+  hatWiedergabe,
+  kapitelText,
+  LAUTSTAERKE_SCHRITT,
+  leseLeisteZu,
+  schreibeLeisteZu,
+  wirksamesMaximum,
+} from "./logik";
 
 /** Verzögerung, bevor ein Schiebereglerwert gesendet wird (verhindert Anfrageflut beim Ziehen). */
 const REGLER_VERZOEGERUNG_MS = 250;
@@ -66,9 +75,16 @@ function LautstaerkeSteuerung({ kind }: { kind: KindId }) {
   );
 }
 
-/** Fixierte Wiedergabeleiste des Kinderbereichs. */
+/** Fixierte Wiedergabeleiste des Kinderbereichs; zuklappbar (dann nur Cover, Titel und Play/Pause). */
 export function JetztLaeuftLeiste({ kind }: { kind: KindId }) {
-  const { api, live } = useApp();
+  const { api, live, speicher } = useApp();
+  const [zu, setZu] = useState(() => leseLeisteZu(speicher));
+  const umschalten = () => {
+    setZu((alt) => {
+      schreibeLeisteZu(speicher, !alt);
+      return !alt;
+    });
+  };
   const status = live.stati[kind];
   const laeuft = hatWiedergabe(status);
   const spielt = laeuft && status.zustand === "spielt";
@@ -83,7 +99,7 @@ export function JetztLaeuftLeiste({ kind }: { kind: KindId }) {
   return (
     <div className="unten">
       <VerbindungsHinweis sichtbar={live.sseGetrennt || live.maGetrennt} />
-      <section className="leiste" aria-label="Jetzt läuft">
+      <section className={zu ? "leiste leiste--zu" : "leiste"} aria-label="Jetzt läuft">
         <div className="leiste__info">
           {laeuft ? (
             <>
@@ -108,7 +124,14 @@ export function JetztLaeuftLeiste({ kind }: { kind: KindId }) {
             </>
           )}
         </div>
-        {fortschritt && (
+        <SymbolKnopf
+          className="leiste__umschalter"
+          symbol={zu ? "aufklappen" : "zuklappen"}
+          label={zu ? "Wiedergabe-Leiste aufklappen" : "Wiedergabe-Leiste zuklappen"}
+          aria-expanded={!zu}
+          onClick={umschalten}
+        />
+        {!zu && fortschritt && (
           <div className="leiste__fortschritt">
             <div
               className="fortschritt"
@@ -127,7 +150,9 @@ export function JetztLaeuftLeiste({ kind }: { kind: KindId }) {
           </div>
         )}
         <div className="leiste__steuerung" role="group" aria-label="Wiedergabe">
-          <SymbolKnopf symbol="zurueckTitel" gefuellt label="Vorheriger Titel" disabled={!laeuft} onClick={() => steuern("zurueck")} />
+          {!zu && (
+            <SymbolKnopf symbol="zurueckTitel" gefuellt label="Vorheriger Titel" disabled={!laeuft} onClick={() => steuern("zurueck")} />
+          )}
           <SymbolKnopf
             className="symbolknopf--primaer"
             symbol={spielt ? "pause" : "play"}
@@ -137,9 +162,9 @@ export function JetztLaeuftLeiste({ kind }: { kind: KindId }) {
             laedt={playPause.wartet}
             onClick={playPause.umschalten}
           />
-          <SymbolKnopf symbol="vor" gefuellt label="Nächster Titel" disabled={!laeuft} onClick={() => steuern("weiter")} />
+          {!zu && <SymbolKnopf symbol="vor" gefuellt label="Nächster Titel" disabled={!laeuft} onClick={() => steuern("weiter")} />}
         </div>
-        <LautstaerkeSteuerung kind={kind} />
+        {!zu && <LautstaerkeSteuerung kind={kind} />}
       </section>
     </div>
   );

@@ -24,6 +24,7 @@ export function SymbolKnopf({
   gefuellt,
   className = "",
   laedt = false,
+  "aria-expanded": ausgeklappt,
 }: {
   symbol: SymbolName;
   label: string;
@@ -33,11 +34,14 @@ export function SymbolKnopf({
   className?: string;
   /** Befehl unterwegs: Ladeanzeige statt Symbol, Knopf gesperrt. */
   laedt?: boolean;
+  /** Für Auf-/Zuklapp-Knöpfe. */
+  "aria-expanded"?: boolean;
 }) {
   return (
     <button
       type="button"
       className={`ziel symbolknopf ${className}`}
+      aria-expanded={ausgeklappt}
       aria-label={laedt ? `${label} – einen Moment` : label}
       aria-busy={laedt || undefined}
       title={label}

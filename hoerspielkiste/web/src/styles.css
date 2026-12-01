@@ -825,8 +825,8 @@ h1:focus {
 
 .leiste {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(180px, 280px) auto auto;
-  grid-template-areas: "info fortschritt steuerung lautstaerke";
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 280px) auto auto auto;
+  grid-template-areas: "info fortschritt steuerung lautstaerke umschalter";
   align-items: center;
   gap: var(--abstand-3);
   min-height: var(--hoehe-jetztlaeuft);
@@ -936,10 +936,10 @@ h1:focus {
     --hoehe-jetztlaeuft: 176px;
   }
   .leiste {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto auto;
     grid-template-areas:
-      "info steuerung"
-      "fortschritt lautstaerke";
+      "info steuerung umschalter"
+      "fortschritt lautstaerke lautstaerke";
   }
 }
 
@@ -975,8 +975,8 @@ h1:focus {
     --hoehe-jetztlaeuft: 300px;
   }
   .leiste {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "info" "fortschritt" "steuerung" "lautstaerke";
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "info umschalter" "fortschritt fortschritt" "steuerung steuerung" "lautstaerke lautstaerke";
     gap: var(--abstand-1);
   }
   .leiste__steuerung {
@@ -1585,4 +1585,24 @@ h1[tabindex="-1"]:focus {
   .streifen > .karte {
     flex-basis: 200px;
   }
+}
+
+/* Wiedergabeleiste zuklappbar: zugeklappt nur Cover, Titel, Play/Pause und Aufklappen in einer Zeile. */
+.leiste__umschalter {
+  grid-area: umschalter;
+}
+
+.leiste.leiste--zu {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas: "info steuerung umschalter";
+  gap: var(--abstand-2);
+}
+
+.leiste--zu .leiste__steuerung {
+  justify-content: flex-end;
+}
+
+/* Seite gibt unten nur so viel Platz frei, wie die zugeklappte Leiste braucht. */
+.seite--kind:has(.leiste--zu) {
+  --hoehe-jetztlaeuft: 96px;
 }

@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { testStatus } from "../testhilfe";
-import { begrenzeLautstaerke, fortschrittAnzeige, wendeEreignisAn, wirksamesMaximum, zaehleFortschritt } from "./logik";
+import { testSpeicher } from "../testhilfe";
+import {
+  begrenzeLautstaerke,
+  fortschrittAnzeige,
+  LEISTE_ZU_SCHLUESSEL,
+  leseLeisteZu,
+  schreibeLeisteZu,
+  wendeEreignisAn,
+  wirksamesMaximum,
+  zaehleFortschritt,
+} from "./logik";
 
 describe("begrenzeLautstaerke", () => {
   it("begrenzt auf 0..Maximum, NaN ergibt den aktuellen Wert", () => {
@@ -40,5 +50,32 @@ describe("Fortschritt und Ereignisse", () => {
     const neu = testStatus({ folge: { uri: "x", art: "album", titel: "Neu" } });
     const n = wendeEreignisAn({ 1: testStatus() }, { typ: "jetzt_laeuft", kind: 1, daten: neu });
     expect(n[1]?.folge?.titel).toBe("Neu");
+  });
+});
+
+describe("Zustand der Wiedergabeleiste", () => {
+  it("ist ohne Eintrag aufgeklappt und merkt sich das Zuklappen", () => {
+    const speicher = testSpeicher();
+    expect(leseLeisteZu(speicher)).toBe(false);
+    schreibeLeisteZu(speicher, true);
+    expect(speicher.getItem(LEISTE_ZU_SCHLUESSEL)).toBe("ja");
+    expect(leseLeisteZu(speicher)).toBe(true);
+    schreibeLeisteZu(speicher, false);
+    expect(leseLeisteZu(speicher)).toBe(false);
+  });
+
+  it("verträgt fehlenden oder kaputten Speicher", () => {
+    const kaputt = {
+      getItem: () => {
+        throw new Error("gesperrt");
+      },
+      setItem: () => {
+        throw new Error("gesperrt");
+      },
+    };
+    expect(leseLeisteZu(null)).toBe(false);
+    expect(leseLeisteZu(kaputt)).toBe(false);
+    expect(() => schreibeLeisteZu(kaputt, true)).not.toThrow();
+    expect(() => schreibeLeisteZu(null, true)).not.toThrow();
   });
 });

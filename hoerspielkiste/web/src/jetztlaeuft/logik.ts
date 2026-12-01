@@ -104,3 +104,24 @@ export function zaehleFortschritt(stati: StatusSammlung, sekunden: number): Stat
   }
   return geaendert ? neu : stati;
 }
+
+/** Schlüssel für den Zustand der Wiedergabeleiste (zugeklappt) auf diesem Gerät. */
+export const LEISTE_ZU_SCHLUESSEL = "hoerspielkiste.leisteZu";
+
+/** Ist die Wiedergabeleiste auf diesem Gerät zugeklappt? Unlesbarer Speicher ergibt „aufgeklappt“. */
+export function leseLeisteZu(speicher: Pick<Storage, "getItem"> | null): boolean {
+  try {
+    return speicher?.getItem(LEISTE_ZU_SCHLUESSEL) === "ja";
+  } catch {
+    return false;
+  }
+}
+
+/** Merkt sich den Zustand der Wiedergabeleiste; Fehler des Speichers werden ignoriert. */
+export function schreibeLeisteZu(speicher: Pick<Storage, "setItem"> | null, zu: boolean): void {
+  try {
+    speicher?.setItem(LEISTE_ZU_SCHLUESSEL, zu ? "ja" : "nein");
+  } catch {
+    // Ohne Speicher gilt der Zustand nur bis zum Neuladen.
+  }
+}

@@ -1,7 +1,7 @@
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { aufrufe, basisRouten, eintrag, FakeEventQuelle, testStatus, type Route } from "../testhilfe";
+import { aufrufe, basisRouten, eintrag, FakeEventQuelle, testSpeicher, testStatus, type Route } from "../testhilfe";
 import { rendereApp } from "../testhilfe/app";
 
 const HASH = "#/kind/1";
@@ -119,4 +119,33 @@ describe("Live-Status per SSE", () => {
     });
     await waitFor(() => expect(aufrufe(holen, "GET", "/api/kinder/1/jetzt-laeuft").length).toBe(vorher + 1));
   });
+
+  it("lässt sich zuklappen: dann nur Titel und Play/Pause; Zustand bleibt auf dem Gerät", async () => {
+    const { speicher } = rendereApp(routen(), { hash: HASH });
+    await screen.findByText("Testfolge Eins", { selector: ".leiste__titel" });
+    const l = within(leiste());
+    const zuklappen = l.getByRole("button", { name: `Wiedergabe-Leiste zuklappen` });
+    expect(zuklappen).toHaveAttribute("aria-expanded", "true");
+    await userEvent.click(zuklappen);
+    expect(leiste()).toHaveClass("leiste--zu");
+    expect(l.queryByRole("button", { name: `Nächster Titel` })).not.toBeInTheDocument();
+    expect(l.queryByRole("slider", { name: `Lautstärke` })).not.toBeInTheDocument();
+    expect(l.queryByRole("progressbar")).not.toBeInTheDocument();
+    expect(l.getByText("Testfolge Eins", { selector: ".leiste__titel" })).toBeInTheDocument();
+    await waitFor(() => expect(l.getByRole("button", { name: `Wiedergabe pausieren` })).toBeEnabled());
+    expect(speicher.getItem("hoerspielkiste.leisteZu")).toBe("ja");
+    const aufklappen = l.getByRole("button", { name: `Wiedergabe-Leiste aufklappen` });
+    expect(aufklappen).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(aufklappen);
+    expect(l.getByRole("button", { name: `Nächster Titel` })).toBeInTheDocument();
+    expect(speicher.getItem("hoerspielkiste.leisteZu")).toBe("nein");
+  });
+
+  it("startet zugeklappt, wenn das Gerät es sich gemerkt hat", async () => {
+    rendereApp(routen(), { hash: HASH, speicher: testSpeicher({ "hoerspielkiste.leisteZu": "ja" }) });
+    await screen.findByText("Testfolge Eins", { selector: ".leiste__titel" });
+    expect(leiste()).toHaveClass("leiste--zu");
+    expect(within(leiste()).getByRole("button", { name: `Wiedergabe-Leiste aufklappen` })).toBeInTheDocument();
+  });
 });
+
