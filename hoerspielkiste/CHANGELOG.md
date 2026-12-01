@@ -2,6 +2,14 @@
 
 Alle Änderungen der HA-App „Hörspielkiste“. Versionierung nach [SemVer](https://semver.org/lang/de/).
 
+## 0.5.1
+
+- Neu: Die Wiedergabeleiste im Kinderbereich lässt sich mit dem Pfeil rechts zuklappen. Zugeklappt zeigt sie nur
+  Cover, Titel und Play/Pause in einer Zeile, und die Seite hat mehr Platz für die Hörspiele. Der Zustand wird
+  pro Gerät gemerkt.
+- Android-App: Status- und Navigationsleiste bleiben sichtbar. Bisher lag die App im Vollbild, sodass die
+  Android-Knöpfe beim Einblenden den Player überdeckten.
+
 ## 0.5.0
 
 - Geändert: Die Gestaltung folgt jetzt dem Familienplaner.

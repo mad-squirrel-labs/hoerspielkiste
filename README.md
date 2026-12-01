@@ -167,8 +167,8 @@ Ist das Datum nicht ermittelbar, erscheint kein Hinweis – dann Erinnerung im K
 
 ## Android-App
 
-Im Ordner `android/` liegt eine kleine eigene Android-App. Sie zeigt die Hörspielkiste im Vollbild, ohne
-Adressleiste und mit eigenem Symbol. Technisch ist es eine WebView ohne Zusatzbibliotheken.
+Im Ordner `android/` liegt eine kleine eigene Android-App. Sie zeigt die Hörspielkiste ohne
+Adressleiste und mit eigenem Symbol. Statusleiste und Android-Knöpfe bleiben sichtbar, der Inhalt beginnt darunter bzw. endet darüber. Technisch ist es eine WebView ohne Zusatzbibliotheken.
 
 Warum keine Trusted Web Activity wie beim Familienplaner: Eine TWA braucht eine HTTPS-Adresse im Internet.
 Die Hörspielkiste läuft bewusst nur im Heimnetz unter `http://<PI-IP>:8099`.

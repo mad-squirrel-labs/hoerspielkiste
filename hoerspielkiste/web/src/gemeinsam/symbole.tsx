@@ -20,6 +20,8 @@ const PFADE = {
   stopp: "M6 6h12v12H6z",
   fehler: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v6M12 16v.5",
   stecker: "M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4",
+  aufklappen: "M6 15l6-6 6 6",
+  zuklappen: "M6 9l6 6 6-6",
 } as const;
 
 export type SymbolName = keyof typeof PFADE;
