@@ -56,7 +56,6 @@ public class StartActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        systemleisten();
         String adresse = einstellungen().getString(SCHLUESSEL_ADRESSE, null);
         if (adresse == null) {
             zeigeEinrichtung(null);
@@ -228,7 +227,11 @@ public class StartActivity extends Activity {
      * auf der hellen Fläche.
      */
     private void systemleisten() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return;
+        try {
+            // Erst nach setContentView aufrufen: Vorher gibt es das Fenster-Dekor noch nicht, und
+            // getInsetsController() stürzt auf manchen Android-Versionen ab.
+            getWindow().getDecorView();
             getWindow().setDecorFitsSystemWindows(false);
             WindowInsetsController c = getWindow().getInsetsController();
             if (c != null) {
@@ -237,6 +240,8 @@ public class StartActivity extends Activity {
                         | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
                 c.setSystemBarsAppearance(hell, hell);
             }
+        } catch (RuntimeException e) {
+            // Nur Darstellung der Leisten betroffen; die App läuft weiter.
         }
     }
 
@@ -256,6 +261,7 @@ public class StartActivity extends Activity {
             });
         }
         setContentView(rahmen);
+        systemleisten();
         rahmen.requestApplyInsets();
     }
 
