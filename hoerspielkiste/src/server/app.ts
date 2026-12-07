@@ -120,6 +120,16 @@ export function erstelleApp(optionen: AppOptionen): Hono {
   app.all("/api", (c) => c.json(fehler("NICHT_GEFUNDEN", "Diese Schnittstelle gibt es nicht."), 404));
   app.all("/api/*", (c) => c.json(fehler("NICHT_GEFUNDEN", "Diese Schnittstelle gibt es nicht."), 404));
 
+  // Caching der Oberfläche: Die Startseite (und alles ohne Hash im Namen) muss das Tablet bei jedem Laden
+  // neu prüfen, sonst zeigt die App nach einem Update tagelang die alte Oberfläche. Dateien unter /assets/
+  // tragen einen Inhalts-Hash im Namen und dürfen dauerhaft im Cache bleiben.
+  app.use("/*", async (c, next) => {
+    await next();
+    if (!c.res.headers.has("Cache-Control")) {
+      c.res.headers.set("Cache-Control", c.req.path.startsWith("/assets/") ? "public, max-age=31536000, immutable" : "no-cache");
+    }
+  });
+
   // Statische Dateien der Oberfläche.
   app.use("/*", serveStatic({ root: webVerzeichnis }));
 
