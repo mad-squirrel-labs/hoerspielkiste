@@ -1,6 +1,6 @@
 {
   "name": "hoerspielkiste",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "private": true,
   "description": "Hörspielkiste – kindgerechte Fernbedienung für Music Assistant als Home-Assistant-App",
   "type": "module",

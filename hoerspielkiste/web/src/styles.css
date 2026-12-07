@@ -438,6 +438,8 @@ h1:focus {
 
 .kachel {
   position: relative;
+  display: flex;
+  flex-direction: column;
   min-height: 440px;
   max-height: 620px;
   border-radius: var(--radius-gross);
@@ -465,7 +467,7 @@ h1:focus {
   width: 100%;
   height: 100%;
   min-height: 440px;
-  padding: var(--abstand-4) var(--abstand-4) calc(var(--zielgroesse) + var(--abstand-5));
+  padding: var(--abstand-4);
   border: 0;
   border-radius: inherit;
   background: transparent;
@@ -506,23 +508,71 @@ h1:focus {
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  /* Etwas Luft unten, damit Unterlängen (g, p, y) nicht abgeschnitten werden. */
+  padding-bottom: 0.15em;
   font-size: 18px;
   font-weight: 700;
-  line-height: 1.25;
+  line-height: 1.3;
+  text-align: center;
 }
 
-.kachel__play {
+/* Läuft etwas: Cover ist selbst der Play/Pause-Knopf, rundes Symbol mittig darüber. */
+.kachel__jetzt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--abstand-3);
+  padding: 0 var(--abstand-4) var(--abstand-4);
+}
+
+.kachel__cover-knopf {
+  position: relative;
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: transparent;
+  color: inherit;
+  line-height: 0;
+}
+
+.kachel__cover-knopf .kachel__cover {
+  display: block;
+}
+
+.kachel__playsymbol {
   position: absolute;
-  right: var(--abstand-4);
-  bottom: var(--abstand-4);
+  left: 50%;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
   border-radius: 50%;
-  border-color: var(--kachel-text);
-  background: var(--kachel-text);
-  color: var(--kachel-farbe);
+  transform: translate(-50%, -50%);
+  background: var(--kachel-farbe);
+  color: var(--kachel-text);
+  box-shadow: 0 0 0 4px var(--oberflaeche), var(--schatten-stark);
+  transition: transform 120ms ease;
 }
 
-.kachel__play:hover:not(:disabled) {
-  background: var(--kachel-text);
+/* Dreieck optisch mittig (es ist rechts schwerer als links). */
+.kachel__playsymbol .symbol {
+  margin-left: 4px;
+}
+
+.kachel__playsymbol--spielt .symbol {
+  margin-left: 0;
+}
+
+.kachel__cover-knopf:hover:not(:disabled) .kachel__playsymbol,
+.kachel__cover-knopf:active:not(:disabled) .kachel__playsymbol {
+  transform: translate(-50%, -50%) scale(1.08);
+}
+
+.kachel__cover-knopf:focus-visible {
+  box-shadow: 0 0 0 4px var(--fokusfarbe);
 }
 
 /* ---------- Cover und Karten ---------- */
@@ -947,8 +997,7 @@ h1:focus {
   :root {
     --seitenrand: 16px;
   }
-  .kachel,
-  .kachel__oeffnen {
+  .kachel {
     min-height: 360px;
   }
   .kachel__cover {
@@ -1324,7 +1373,7 @@ body {
 
 /* Startbildschirm: weiße Kachel, Kinderfarbe als breiter Streifen oben und Rahmen ums Foto. */
 .kachel {
-  min-height: 0;
+  min-height: 360px;
   background: var(--oberflaeche);
   color: var(--text);
   border: 0;
@@ -1333,7 +1382,9 @@ body {
 }
 
 .kachel__oeffnen {
-  min-height: 360px;
+  flex: 1;
+  height: auto;
+  min-height: 0;
   justify-content: center;
 }
 
@@ -1374,18 +1425,6 @@ body {
   font-size: 32px;
   font-weight: 800;
   letter-spacing: -0.02em;
-}
-
-.kachel__play {
-  border: 0;
-  background: var(--kachel-farbe);
-  color: var(--kachel-text);
-  box-shadow: var(--schatten);
-}
-
-.kachel__play:hover:not(:disabled) {
-  background: var(--kachel-farbe);
-  box-shadow: var(--schatten-stark);
 }
 
 /* Seitenkopf im Kinderbereich: rundes Foto vor dem Namen, Ring in der Kinderfarbe wie auf dem Startbildschirm. */

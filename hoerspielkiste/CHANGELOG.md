@@ -2,6 +2,12 @@
 
 Alle Änderungen der HA-App „Hörspielkiste“. Versionierung nach [SemVer](https://semver.org/lang/de/).
 
+## 0.5.2
+
+- Startbildschirm: Der eckige Play-Knopf unten rechts ist weg. Läuft etwas, ist das Cover selbst der Knopf –
+  mit einem großen runden Play/Pause-Symbol in der Kinderfarbe mittig darauf.
+- Startbildschirm: Der Folgentitel unter dem Cover wird nicht mehr unten abgeschnitten (Unterlängen wie g, p, y).
+
 ## 0.5.1
 
 - Neu: Die Wiedergabeleiste im Kinderbereich lässt sich mit dem Pfeil rechts zuklappen. Zugeklappt zeigt sie nur
