@@ -2,6 +2,13 @@
 
 Alle Änderungen der HA-App „Hörspielkiste“. Versionierung nach [SemVer](https://semver.org/lang/de/).
 
+## 0.5.3
+
+- Behoben: Nach einem Update zeigten Tablet und Android-App teils noch lange die alte Oberfläche, weil sie die
+  Startseite aus dem Cache nahmen. Die Startseite wird jetzt bei jedem Laden neu geprüft; nur Dateien mit
+  Inhalts-Hash unter `/assets/` bleiben dauerhaft im Cache.
+- Logo in Home Assistant: Schrift weiß auf blauem Grund, damit sie auch im dunklen Modus lesbar ist.
+
 ## 0.5.2
 
 - Startbildschirm: Der eckige Play-Knopf unten rechts ist weg. Läuft etwas, ist das Cover selbst der Knopf –
